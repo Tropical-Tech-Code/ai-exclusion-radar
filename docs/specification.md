@@ -1,6 +1,6 @@
 # Spécification — ai-exclusion-radar
 
-Version 0.2 du 12/11/2026. Ce document seul fait foi pour le développement (`METHODE.md`, section 3). La maquette `docs/maquette.html` illustre la page ; en cas d'écart, la spécification l'emporte. Les décisions de cadrage sont dans `CLAUDE.md`.
+Version 0.3 du 16/11/2026. Ce document seul fait foi pour le développement (`METHODE.md`, section 3). La maquette `docs/maquette.html` illustre la page ; en cas d'écart, la spécification l'emporte. Les décisions de cadrage sont dans `CLAUDE.md`.
 
 ## 1. Vue d'ensemble
 
@@ -217,7 +217,7 @@ Contraintes :
 ## 12. Tests (`tests/`, lancés par `uv run pytest -q`)
 
 1. `corpus.csv` : 19 colonnes, `id` uniques, valeurs autorisées (section 2.1).
-2. Aucune sortie publique (`site/data.json`, `site/corpus.csv`) ne contient de chaîne de la liste noire `tests/forbidden_strings.txt` (passages de définitions ISO, colonnes `note` et `texte_reformule`).
+2. Aucune sortie publique (`site/data.json`, `site/corpus.csv`) ne contient de chaîne de la liste noire `tests/forbidden_strings.txt` (passages de définitions ISO, colonnes `note` et `texte_reformule`) ; les fichiers versionnés de `data/processed/` ne contiennent aucun passage de définition ISO de cette liste.
 3. Ordre « la plus large » (6.3) sur des cas écrits à la main.
 4. Constat par branche (7.2) sur un petit corpus fictif : N, comptes, phrase, mention « small sample ».
 5. `data.json` conforme au format de la section 9.

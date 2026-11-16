@@ -48,27 +48,31 @@ Pilote de portfolio « Radar des exclusions IA + simulateur de trou de couvertur
   - validation : étiquetage manuel des 43 clauses, kappa, matrice de confusion, 3 passages pour la stabilité ;
   - section « What this page does not show » ; contraste corrigé ; DOM construit avec textContent.
 - 11/11/2026 : AIX-043 (spécimen DAC Beachcroft) gardé dans le CSV comme « spécimen, reprend PC 51380 », exclu de la matrice et de la classification, cité comme signe de diffusion à Londres.
+- 12/11/2026 : spécification v0.2 dans docs/specification.md, seule source qui fait foi pour le développement.
+- 12/11/2026 : la page affiche l'étiquette manuelle de chaque clause ; la classification du LLM est présentée comme un résultat évalué (accord avec intervalle de Wilson, kappa, matrice de confusion, portée, Jaccard des déclencheurs, stabilité sur 3 passages).
+- 12/11/2026 : colonne summary_en ajoutée en 19e position du corpus, rédigée avec claude.ai et relue par moi ; seul texte descriptif publié.
+- 12/11/2026 : clauses de niveau D gardées dans la matrice (hachurées) et dans le constat par branche.
+- 16/11/2026 : découpage, environ 18 h : A lignes B dans SERFF et contradictions (2 h) ; B docs/taxonomie.md (1 h) ; C étiquetage manuel et résumés anglais (3 h) ; D projet uv, check_corpus.py, premiers tests (1,5 h) ; E classify.py, tests sans réseau, 3 passages (2 h) ; F evaluate.py (1 h) ; G build_site_data.py, table des groupes, test anti-fuite (2 h) ; H site/index.html (2 h) ; I publication et contrôle final (2,5 h). Règle : l'étiquetage manuel (C) précède la classification (E).
+- 16/11/2026 : dépendances : livrable aucune ; pipeline bibliothèque standard ; agents anthropic ; dev pytest.
+- 16/11/2026 : publication selon CADRE.md section 7 ; data/processed/ versionné (corpus, étiquettes, classification, évaluation) ; data/raw/ et data/interim/ non versionnés ; test anti-fuite étendu à data/processed/ ; colonne note relue avant le passage en public.
 
 ## Avancement
 
-État au 12/11/2026, environ 27 % du pilote.
-- Dépôt créé, privé, premier commit signé et poussé.
-- Corpus : 43 lignes (RC G 32, D&O 4, E&O 3, Cyber 3, non précisée 1).
-- Cadrage : points 1 à 7 faits ; maquette v2 dans docs/maquette.html ; restent la spécification, la durée et le découpage (point 8), la publication (point 9).
-- Vérifié à la source le 11/11 et reporté dans corpus.csv : AIX-001, 002, 003 (formulaires ISO), 010 (Berkley), 012 et 013 (Great American), 043 (spécimen).
+État au 16/11/2026, environ 32 % du pilote.
+- Cadrage terminé (points 1 à 9) ; maquette v2 dans docs/maquette.html ; spécification dans docs/specification.md.
+- Dépôt privé ; corpus versionné : 43 lignes (RC G 32, D&O 4, E&O 3, Cyber 3, non précisée 1), 7 vérifiées à la source (AIX-001, 002, 003, 010, 012, 013, 043).
 - Constats : PC 51380 modifie PC 51000 DO, EPL et FLI (pas d'E&O) ; UMS 20 05 (Specialty Umbrella) exclut toute responsabilité liée à l'IA générative, UMU 20 45 (Commercial Umbrella) seulement dommages corporels, matériels et atteintes personnelles ou publicitaires.
 - V2 : couverture affirmative ; carte géographique ; collecte SERFF des 50 États et adoption par État ; frise chronologique des dépôts ; usage par l'assuré ou par un tiers ; colonnes supplémentaires (EPL, produits, média) ; jurisprudence ; marché non admis, Londres, Europe ; plus de 50 clauses.
 
 ## Reprise
 
-1. Écrire docs/specification.md dans claude.ai : écrans, format JSON, règles du simulateur, formule du constat par branche.
-2. Cadrage, points 8 (durée et découpage) et 9 (publication).
-3. Vérifier une dizaine de lignes B dans SERFF, dont AIX-011 (Connecticut, doublon possible de AIX-010).
-4. Écrire docs/taxonomie.md, étiqueter les 43 clauses à la main, puis lancer la classification.
+1. Étape A : vérifier une dizaine de lignes B dans SERFF, dont AIX-011 (Connecticut, doublon possible de AIX-010) ; lever les contradictions (Zurich, Selective, Intact ; doublons Liberty, AIG).
+2. Étape B : docs/taxonomie.md, rédigé dans claude.ai.
+3. Étape C : étiquetage manuel des 42 clauses (data/processed/labels_manuels.csv) et résumés summary_en, avant toute classification par le LLM.
+4. Étape D : projet uv, check_corpus.py, premiers tests.
 
 ## Points ouverts
 
-- Max second annotateur des 43 clauses : à demander (non bloquant).
-- Contradictions : Zurich, Selective, Intact (comptés comme excluants, mais non-adoption ou rejet au Michigan) ; doublons de groupe possibles (Liberty, AIG).
-- Clé API Anthropic à créer avant la classification (seulement dans .env).
-- Décider si data/processed/corpus.csv est versionné (après nettoyage et passage des colonnes en anglais).
+- Max second annotateur des 42 clauses : à demander (non bloquant).
+- Clé API Anthropic à créer avant l'étape E (seulement dans .env).
+- Modèle LLM et coût à fixer avant l'étape E.
