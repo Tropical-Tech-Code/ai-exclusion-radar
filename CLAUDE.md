@@ -55,18 +55,21 @@ Pilote de portfolio « Radar des exclusions IA + simulateur de trou de couvertur
 - 16/11/2026 : découpage, environ 18 h : A lignes B dans SERFF et contradictions (2 h) ; B docs/taxonomie.md (1 h) ; C étiquetage manuel et résumés anglais (3 h) ; D projet uv, check_corpus.py, premiers tests (1,5 h) ; E classify.py, tests sans réseau, 3 passages (2 h) ; F evaluate.py (1 h) ; G build_site_data.py, table des groupes, test anti-fuite (2 h) ; H site/index.html (2 h) ; I publication et contrôle final (2,5 h). Règle : l'étiquetage manuel (C) précède la classification (E).
 - 16/11/2026 : dépendances : livrable aucune ; pipeline bibliothèque standard ; agents anthropic ; dev pytest.
 - 16/11/2026 : publication selon CADRE.md section 7 ; data/processed/ versionné (corpus, étiquettes, classification, évaluation) ; data/raw/ et data/interim/ non versionnés ; test anti-fuite étendu à data/processed/ ; colonne note relue avant le passage en public.
+- 17/11/2026 : étape A réduite aux lignes qui changent un résultat (AIX-019, AIX-011) ; les autres lignes B restent « à vérifier » et sont affichées avec leur niveau de preuve.
+- 17/11/2026 : AIX-011 fusionnée dans AIX-010 ; variantes Berkley PC 51381 et PC 51382 ajoutées (AIX-044, AIX-045).
 
 ## Avancement
 
 État au 16/11/2026, environ 32 % du pilote.
 - Cadrage terminé (points 1 à 9) ; maquette v2 dans docs/maquette.html ; spécification dans docs/specification.md.
-- Dépôt privé ; corpus versionné : 43 lignes (RC G 32, D&O 4, E&O 3, Cyber 3, non précisée 1), 7 vérifiées à la source (AIX-001, 002, 003, 010, 012, 013, 043).
+- Dépôt privé ; corpus versionné : 44 lignes, 19 colonnes (summary_en vide), 10 vérifiées à la source (AIX-001, 002, 003, 010, 012, 013, 019, 043, 044, 045).
 - Constats : PC 51380 modifie PC 51000 DO, EPL et FLI (pas d'E&O) ; UMS 20 05 (Specialty Umbrella) exclut toute responsabilité liée à l'IA générative, UMU 20 45 (Commercial Umbrella) seulement dommages corporels, matériels et atteintes personnelles ou publicitaires.
 - V2 : couverture affirmative ; carte géographique ; collecte SERFF des 50 États et adoption par État ; frise chronologique des dépôts ; usage par l'assuré ou par un tiers ; colonnes supplémentaires (EPL, produits, média) ; jurisprudence ; marché non admis, Londres, Europe ; plus de 50 clauses.
+- Constat du 17/11 : un même modèle d'exclusion IA circule (Berkley 06-24, Cincinnati 05-25, présentation LMA 04-26) ; Berkley le décline en trois largeurs (absolue, exception garantie A, exception titres et actionnaires).
 
 ## Reprise
 
-1. Étape A : vérifier une dizaine de lignes B dans SERFF, dont AIX-011 (Connecticut, doublon possible de AIX-010) ; lever les contradictions (Zurich, Selective, Intact ; doublons Liberty, AIG).
+1. Étape A terminée le 17/11/2026.
 2. Étape B : docs/taxonomie.md, rédigé dans claude.ai.
 3. Étape C : étiquetage manuel des 42 clauses (data/processed/labels_manuels.csv) et résumés summary_en, avant toute classification par le LLM.
 4. Étape D : projet uv, check_corpus.py, premiers tests.
