@@ -38,7 +38,7 @@ Pilote de portfolio « Radar des exclusions IA + simulateur de trou de couvertur
 - 10/11/2026 : sources : crédit Vorp Labs (CC BY 4.0) ; Risklytics et FilingFocus utilisés comme pistes, sans republier leurs tableaux ; formulaires ISO résumés, jamais republiés ; téléchargements par moi dans data/raw/ ; vérification à l'œil par moi, report par Claude Code ; date de gel du corpus affichée.
 - 10/11/2026 : fonctionnalités indispensables : corpus publiable ; classification + mesure d'accord ; matrice ; simulateur ; page ; dépôt public avec README anglais. Souhaitables : profil sur mesure, filtres, détail d'une clause au clic, double lecture entreprise / assureur.
 - 10/11/2026 : la page nomme l'assureur et le formulaire (« Berkley – PC 51380 »).
-- 11/11/2026 : relecture critique externe de la maquette (Max), corrections adoptées :
+- 11/11/2026 : relecture critique de la maquette par un autre assistant IA (Max), corrections adoptées :
   - titre « What AI could your liability insurance stop covering? », sous-titre « filed to remove AI-related cover » ;
   - score sur 100 supprimé, remplacé par un constat par branche (« Of N: x would exclude it… ») avec effectif et mention « small sample » sous 3 ;
   - formulaires ISO présentés à part, hors matrice ; adoption signalée chez l'assureur ;
@@ -57,6 +57,10 @@ Pilote de portfolio « Radar des exclusions IA + simulateur de trou de couvertur
 - 16/11/2026 : publication selon CADRE.md section 7 ; data/processed/ versionné (corpus, étiquettes, classification, évaluation) ; data/raw/ et data/interim/ non versionnés ; test anti-fuite étendu à data/processed/ ; colonne note relue avant le passage en public.
 - 17/11/2026 : étape A réduite aux lignes qui changent un résultat (AIX-019, AIX-011) ; les autres lignes B restent « à vérifier » et sont affichées avec leur niveau de preuve.
 - 17/11/2026 : AIX-011 fusionnée dans AIX-010 ; variantes Berkley PC 51381 et PC 51382 ajoutées (AIX-044, AIX-045).
+- 17/11/2026 : taxonomie v0.3 (docs/taxonomie.md) : exceptions enregistrées à part et appliquées par le simulateur, « conditionnelle » rare = convention de classement ; portée littérale et potentielle, lecture stricte par défaut, « may also apply » compté à part ; définition ISO : portée potentielle « toute IA » ; clause générique : déclencheurs 1 à 7 en D&O, E&O, Cyber, 1-2-3-4-7 en RC G ; type d'IA par profil avec sélecteur ; pertinence à trois niveaux ; EPL via le champ garanties, matrice à quatre colonnes.
+- 17/11/2026 : spécification v0.4 : six champs d'étiquetage, sept résultats possibles dans le simulateur, onze tests.
+- 18/11/2026 : plan initial maintenu (étapes C à I, sélecteur compris).
+- 18/11/2026 : « Max » est un autre assistant IA : jamais présenté comme expert ni comme humain ; une IA ne peut ni étiqueter la référence ni servir de second annotateur ; la table de pertinence n'est dite « relue » qu'après relecture par un humain du métier.
 
 ## Avancement
 
@@ -69,13 +73,13 @@ Pilote de portfolio « Radar des exclusions IA + simulateur de trou de couvertur
 
 ## Reprise
 
-1. Étape A terminée le 17/11/2026.
-2. Étape B : docs/taxonomie.md, rédigé dans claude.ai.
-3. Étape C : étiquetage manuel des 42 clauses (data/processed/labels_manuels.csv) et résumés summary_en, avant toute classification par le LLM.
-4. Étape D : projet uv, check_corpus.py, premiers tests.
+1. Étape C : entraînement sur des cas de référence, puis étiquetage manuel par moi dans data/processed/labels_manuels.csv, sans aucune proposition d'une IA ; puis résumés summary_en.
+2. Étape D : en cours (projet uv, check_corpus.py, premiers tests).
+3. Étape E : classification par le LLM, après l'étiquetage.
 
 ## Points ouverts
 
-- Max second annotateur des 42 clauses : à demander (non bloquant).
+- Relecture humaine (courtier ou souscripteur) de la table de pertinence.
 - Clé API Anthropic à créer avant l'étape E (seulement dans .env).
 - Modèle LLM et coût à fixer avant l'étape E.
+- Test anti-fuite (étape G) : trouver une forme de liste noire qui ne recopie pas de texte ISO dans le dépôt.
