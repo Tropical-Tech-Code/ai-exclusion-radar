@@ -1,6 +1,6 @@
 # Taxonomie des clauses IA — ai-exclusion-radar
 
-Version 0.3 du 17/11/2026. Ce document fixe les critères de classement. Il sert à l'étiquetage manuel (étape C) et sera recopié dans la consigne du LLM (étape E). En cas de doute pendant l'étiquetage, on complète ce document plutôt que de décider au cas par cas. Les règles de calcul du simulateur sont détaillées dans `docs/specification.md` (v0.4, section 7).
+Version 0.4 du 26/11/2026. Ce document fixe les critères de classement. Il est recopié dans la consigne du LLM (étape E) et publié avec la page. Depuis le 26/11/2026, le pilote ne comporte pas d'étiquetage humain : les classifications affichées sont celles du LLM, présentées comme non relues ; la vérification humaine est prévue en V2 (section 8). Les règles de calcul du simulateur sont détaillées dans `docs/specification.md` (v0.6, section 7).
 
 ## 1. Ce qu'on classe
 
@@ -11,7 +11,7 @@ On ne classe pas :
 - les clauses retirées (`statut_marche` contenant « retiré » pour la clause elle-même) ;
 - les clauses « non adoptées » : leur statut vient des données, pas du classement.
 
-Pour chaque clause, on remplit : **catégorie**, **portée littérale**, **portée potentielle**, **exceptions**, **déclencheurs**, **garanties** (clauses D&O seulement) et un **commentaire** libre pour toute hésitation.
+Pour chaque clause, la classification remplit : **catégorie**, **portée littérale**, **portée potentielle**, **exceptions**, **déclencheurs**, **garanties** (clauses D&O seulement), plus une justification d'une phrase.
 
 Point de vue retenu : celui de **l'entreprise assurée** (la personne morale), qui est le point de vue du simulateur.
 
@@ -60,7 +60,7 @@ Valeurs possibles pour chacun : **ia_generative** (IA qui produit du contenu ou 
 - **Par défaut, le simulateur applique la portée littérale.** En droit américain, une exclusion s'interprète strictement et l'ambiguïté profite à l'assuré. Les clauses ambiguës que la lecture large déclencherait sont **comptées à part** (« may also apply »), jamais fondues dans le décompte principal.
 - Quand le texte n'a pas été lu : un intitulé « Generative Artificial Intelligence » donne **ia_generative** pour la portée littérale et, sauf information contraire, **toute_ia** pour la portée potentielle si la clause reprend la définition ISO (voir 3.3) ; « Artificial Intelligence » seul donne **non_precisee**, sauf si la source décrit la définition.
 
-**Contrôle de la règle sur tout le corpus.** Chaque clause reçoit les deux champs à l'étiquetage. À la fin de l'étape C, on liste toutes les clauses où ils diffèrent, on les relit ensemble et on publie leur nombre dans la méthode.
+**Contrôle de la règle sur tout le corpus.** Chaque clause reçoit les deux champs à la classification. La méthode publie le nombre de clauses où ils diffèrent (clauses ambiguës).
 
 ### 3.3 Le cas de la définition ISO
 
@@ -197,7 +197,7 @@ Une branche **secondaire** affiche en plus la mention « Secondary exposure for 
 
 ## 7. Cas de référence
 
-Ces cas servent d'ancrage pendant l'étiquetage et d'exemples dans la consigne du LLM. Ils reposent sur des formulaires lus (niveau A), sauf mention.
+Ces cas servent d'exemples dans la consigne du LLM. Ils reposent sur des formulaires lus (niveau A), sauf mention.
 
 | Clause | Catégorie | Portée littérale | Portée potentielle | Exceptions | Déclencheurs | Garanties |
 |---|---|---|---|---|---|---|
@@ -215,12 +215,12 @@ Résultats attendus, qui serviront de tests :
 - **Profil « décisions automatisées », type prédictif, D&O / EPL** : seules les clauses Berkley comptent (elles visent l'EPL) ; Cincinnati n'est pas compté (pas d'EPL).
 - **Profil « décisions automatisées », type prédictif, RC G** : branche secondaire ; les formulaires ISO et ceux qui reprennent leur définition passent dans *may also apply*.
 
-## 8. Règles pour l'étiquetage manuel (étape C)
+## 8. Vérification humaine (V2)
 
-- Étiqueter **avant** de voir toute réponse du LLM.
-- Une clause à la fois, dans l'ordre des `id`.
-- En cas d'hésitation : choisir la valeur la plus défendable, écrire l'hésitation dans `commentaire`, ne pas laisser vide.
-- Si un nouveau cas oblige à créer une règle : l'ajouter ici (section 9), puis revoir les clauses déjà étiquetées qui sont concernées.
+Le pilote publie des classifications faites par un LLM, sans relecture humaine. Une version suivante pourra ajouter :
+- un étiquetage humain indépendant, fait avant de voir les réponses du LLM, puis la mesure de l'accord (kappa, matrice de confusion) ;
+- ou, à défaut, une relecture clause par clause, avec le taux de correction ;
+- la relecture de la table de pertinence (6.2) par un courtier ou un souscripteur.
 
 ## 9. Journal des règles
 
@@ -233,3 +233,4 @@ Résultats attendus, qui serviront de tests :
 | 17/11/2026 | Type d'IA par profil avec sélecteur ; type agentique ; règles d'application (6.1) | validée |
 | 17/11/2026 | Table de pertinence à trois niveaux, avec justifications (6.2) | validée, relecture externe à faire |
 | 17/11/2026 | EPL distincte de la D&O : champ « garanties » ; matrice à quatre colonnes, colonne « D&O / EPL » dans le simulateur | validée |
+| 26/11/2026 | Pas d'étiquetage humain dans le pilote ; classifications du LLM affichées comme non relues ; vérification humaine en V2 | validée |

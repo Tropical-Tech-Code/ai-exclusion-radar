@@ -1,27 +1,26 @@
 # Spécification — ai-exclusion-radar
 
-Version 0.4 du 17/11/2026. Ce document seul fait foi pour le développement (`METHODE.md`, section 3). Les critères de classement sont dans `docs/taxonomie.md` (v0.3) ; la maquette `docs/maquette.html` illustre la page. En cas d'écart, la spécification l'emporte sur la maquette, et la taxonomie sur la spécification pour tout ce qui touche au classement. Les décisions de cadrage sont dans `CLAUDE.md`.
+Version 0.6 du 26/11/2026 (option express : classification par Claude Code, un passage, sans API). Ce document seul fait foi pour le développement (`METHODE.md`, section 3). Les critères de classement sont dans `docs/taxonomie.md` (v0.4) ; la maquette `docs/maquette.html` illustre la page. En cas d'écart, la spécification l'emporte sur la maquette, et la taxonomie sur la spécification pour tout ce qui touche au classement. Les décisions de cadrage sont dans `CLAUDE.md`.
 
 ## 1. Vue d'ensemble
 
-Chaîne en quatre étapes, toutes lancées en local, dans cet ordre :
+Chaîne en trois étapes, toutes lancées en local, dans cet ordre :
 
-| Étape | Script | Entrée | Sortie |
+| Étape | Outil | Entrée | Sortie |
 |---|---|---|---|
-| 1. Contrôle du corpus | `src/check_corpus.py` | `data/processed/corpus.csv`, `data/processed/labels_manuels.csv` | rapport à l'écran (aucun fichier) |
-| 2. Classification | `src/classify.py` | `corpus.csv` | `data/interim/llm/run{1,2,3}/<id>.json` puis `data/processed/classification.csv` |
-| 3. Évaluation | `src/evaluate.py` | `classification.csv`, `labels_manuels.csv` | `data/processed/evaluation.json` |
-| 4. Données de la page | `src/build_site_data.py` | `corpus.csv`, `classification.csv`, `labels_manuels.csv`, `evaluation.json`, `src/simulateur.py` (tables fixes) | `site/data.json`, `site/corpus.csv` |
+| 1. Contrôle du corpus | `src/check_corpus.py` | `data/processed/corpus.csv` | rapport à l'écran (aucun fichier) |
+| 2. Classification | Claude Code, dans une session (pas de script) | `docs/taxonomie.md`, `corpus.csv` | `data/processed/classification.csv` |
+| 3. Données de la page | `src/build_site_data.py` | `corpus.csv`, `classification.csv`, `src/simulateur.py` (tables fixes) | `site/data.json`, `site/corpus.csv` |
 
 La page `site/index.html` lit seulement `site/data.json`. Aucun appel au LLM pendant la visite. GitHub Actions publie le dossier `site/` seul.
 
-Seule l'étape 2 appelle le LLM. Les étapes 1, 3 et 4 sont déterministes et testées.
+Seule l'étape 2 fait intervenir un LLM, et sans API ni clé. Les étapes 1 et 3 sont déterministes et testées. La classification reproductible par API (script, trois passages, température 0, mesure de stabilité) est prévue en V2.
 
 ## 2. Données d'entrée
 
 ### 2.1 `corpus.csv` (interne, français)
 
-19 colonnes : les 18 définies dans `CLAUDE.md`, plus `summary_en` (traduction anglaise de `texte_reformule`, rédigée avec claude.ai et relue par moi ; seul texte descriptif publié).
+19 colonnes : les 18 définies dans `CLAUDE.md`, plus `summary_en` (traduction anglaise de `texte_reformule`, faite par Claude Code, sans citer le wording ; seul texte descriptif publié ; la méthode la signale « machine-translated »).
 
 Valeurs autorisées (contrôlées à l'étape 1) :
 
@@ -31,22 +30,11 @@ Valeurs autorisées (contrôlées à l'étape 1) :
 - `type_instrument` : `exclusion`, `exclusion (adoption ISO)`, `exclusion ciblée (événement systémique)`, `sous-limite`, ou une valeur commençant par `spécimen`
 - `id` : unique, au format `AIX-000`
 
-### 2.2 `labels_manuels.csv` (interne)
+### 2.2 Étiquetage humain : reporté en V2
 
-Mon étiquetage, fait avant de lancer le LLM et sans voir ses réponses, selon `docs/taxonomie.md`.
+Décision du 26/11/2026 : le pilote ne comporte ni étiquetage manuel ni relecture humaine des classifications. Les valeurs affichées sont celles du LLM (section 5). Le schéma prévu pour un étiquetage humain (`labels_manuels.csv` : `id`, `categorie`, `portee_litterale`, `portee_potentielle`, `exceptions`, `declencheurs`, `garanties`, `commentaire`) est conservé pour la V2, ainsi que sa validation dans `src/check_corpus.py`, qui reste inactive tant que le fichier est absent.
 
-| Colonne | Valeurs |
-|---|---|
-| `id` | identifiant du corpus |
-| `categorie` | `exclusion`, `conditionnelle`, `sous-limite` |
-| `portee_litterale` | `ia_generative`, `toute_ia`, `non_precisee` |
-| `portee_potentielle` | mêmes valeurs ; jamais plus étroite que la portée littérale |
-| `exceptions` | codes séparés par `;` parmi `garantie_A`, `titres`, `actionnaires`, `actionnaires_sous_condition`, `autre` ; vide si aucune |
-| `declencheurs` | numéros de 1 à 7 séparés par `;` |
-| `garanties` | pour les clauses `D&O` seulement : codes séparés par `;` parmi `do`, `epl`, `fiduciaire` ; vide pour les autres branches |
-| `commentaire` | texte libre |
-
-`garanties` est rempli à la main à partir de `sous_branche` ; il n'est pas demandé au LLM.
+Le champ `garanties` (codes `do`, `epl`, `fiduciaire`, clauses D&O seulement) n'est plus saisi à la main : il est demandé au LLM (section 3.2).
 
 ## 3. Classification (étape 2)
 
@@ -54,53 +42,43 @@ Mon étiquetage, fait avant de lancer le LLM et sans voir ses réponses, selon `
 
 Toutes les lignes sauf :
 - `type_instrument` commençant par `spécimen` ;
-- `statut_marche` contenant `retiré` pour la clause elle-même.
+- `statut_marche` commençant par `retiré` (espaces initiaux ignorés). Une clause dont le statut mentionne seulement un dépôt jumeau retiré reste classée (cas de AIX-010).
 
-### 3.2 Appel au LLM
+Avec le corpus du 17/11/2026 : 42 clauses classées (44 lignes, moins le spécimen AIX-043 et la clause retirée AIX-018).
 
-- Une requête par clause, trois passages complets (`run1`, `run2`, `run3`).
-- Entrée envoyée : `intitule`, `type_instrument`, `branche`, `sous_branche`, `texte_reformule`. Jamais `extrait_court` ni `note`.
-- Consigne : sections 2 à 5 et 7 de `docs/taxonomie.md`, recopiées dans le prompt système.
-- Température 0. Modèle léger de l'API Anthropic. Clé lue dans `.env`.
-- Sortie JSON imposée :
+### 3.2 Procédure (option express)
 
-```json
-{
-  "categorie": "exclusion | conditionnelle | sous-limite",
-  "portee_litterale": "ia_generative | toute_ia | non_precisee",
-  "portee_potentielle": "ia_generative | toute_ia | non_precisee",
-  "exceptions": ["garantie_A", "titres"],
-  "declencheurs": [1, 2, 3],
-  "justification": "une phrase",
-  "confiance": "haute | moyenne | basse"
-}
-```
-
-- Réponse invalide (JSON illisible, valeur hors liste, déclencheur hors 1 à 7, portée potentielle plus étroite que la littérale) : une seule relance, puis la clause est marquée `erreur` et signalée. Jamais de valeur inventée par le code.
-- Une réponse déjà enregistrée dans `data/interim/llm/runN/<id>.json` n'est pas redemandée : relancer le script ne coûte rien.
+- Classement fait par Claude Code dans une session, en **un seul passage**, par lots d'environ 10 clauses, chaque lot montré avant le suivant.
+- Claude Code lit `docs/taxonomie.md` en entier, puis `corpus.csv`. Pour classer, il ne s'appuie que sur `intitule`, `type_instrument`, `branche`, `sous_branche`, `texte_reformule`. Jamais `extrait_court` ni `note`.
+- Règles appliquées : sections 2 à 5 et 7 de la taxonomie ; les cas de référence (section 7) servent d'exemples.
+- `garanties` : rempli seulement pour une clause dont la branche est `D&O`, d'après sa sous-branche ; vide sinon.
+- Écriture du fichier par l'outil d'édition (Write/Edit), jamais par un script ni une redirection. Aucun appel API, aucune clé.
+- Le modèle utilisé (relevé par `/status`) et la date de classement sont notés dans `CLAUDE.md` et repris dans `data.json` (section 9).
+- Valeur invalide (hors liste, déclencheur hors 1 à 7, portée potentielle plus étroite que la littérale, `garanties` rempli pour une clause non D&O) : le test de la section 12 échoue, la ligne est corrigée par Claude Code. Jamais de valeur complétée par le code de `build_site_data.py`.
 
 ### 3.3 `classification.csv`
 
-Une ligne par clause classée : `id`, `categorie`, `portee_litterale`, `portee_potentielle`, `exceptions`, `declencheurs`, `justification`, `confiance`, `stable`.
+Une ligne par clause classée : `id`, `categorie`, `portee_litterale`, `portee_potentielle`, `exceptions`, `declencheurs`, `garanties`, `justification`, `confiance`, `commentaire`.
 
-- Valeurs retenues : celles de `run1`.
-- `stable` = `oui` si les trois passages donnent les mêmes valeurs pour tous les champs sauf `justification` et `confiance` ; sinon `non`.
+- Listes (`exceptions`, `declencheurs`, `garanties`) séparées par `;`, vides si aucune valeur (ex. `1;2;7`).
+- `justification` : une phrase **en anglais**, sans citer le wording (le fichier est versionné, donc public).
+- `confiance` : `haute`, `moyenne` ou `basse`.
+- `commentaire` : français, incertitudes et niveau de source C ou D ; aucun extrait de wording.
 
-## 4. Évaluation (étape 3)
+## 4. Contrôles (à la place de l'évaluation)
 
-Comparaison entre `labels_manuels.csv` (référence) et `classification.csv` :
+Sans référence humaine ni passages multiples, il n'y a ni taux d'accord, ni kappa, ni mesure de stabilité. Deux contrôles seulement :
 
-- catégorie : taux d'accord avec intervalle de confiance à 95 % (méthode de Wilson), kappa de Cohen, matrice de confusion 3 × 3 ;
-- portée littérale et portée potentielle : taux d'accord, chacune ;
-- exceptions : indice de Jaccard moyen ;
-- déclencheurs : indice de Jaccard moyen ;
-- stabilité : part des clauses `stable = oui`.
-
-Sortie `evaluation.json`, reprise telle quelle par la page.
+- **schéma** : valeurs dans les listes fermées, 42 lignes, identifiants présents dans le corpus, spécimen et clause retirée absents, cohérence des portées, `garanties` réservé au D&O (section 12, test 9) ;
+- **cohérence avec les règles** : les clauses des cas de référence (taxonomie, section 7) portent les valeurs du tableau (section 12, test 10). La page le présente comme un contrôle de cohérence avec le règlement publié, **jamais comme une mesure d'exactitude** : ces cas figurent dans la consigne.
 
 ## 5. Valeur affichée sur la page
 
-**Pour chaque clause, la page affiche mon étiquette manuelle.** La classification du LLM est montrée comme un résultat évalué : chiffres de la section 4 et, au clic sur une clause (fonctionnalité souhaitable), la valeur du LLM quand elle diffère.
+**La page affiche la classification du LLM**, présentée comme telle :
+- mention permanente près de la matrice et du simulateur : « AI-classified (<modèle>, single pass) following a published rulebook (docs/taxonomie.md); not reviewed by a human » ;
+- la méthode décrit la procédure (section 3.2), les deux contrôles (section 4) et renvoie à la taxonomie.
+
+La vérification humaine des classifications (étiquetage indépendant ou relecture) est une amélioration prévue en V2.
 
 ## 6. Règles de la matrice
 
@@ -202,7 +180,7 @@ La légende dit explicitement :
 | Clauses classées | lignes classées (section 3.1) |
 | Assureurs | groupes distincts de la matrice, hors organismes de normalisation |
 | Branches | 4 (fixe) |
-| Accord LLM | kappa de Cohen sur la catégorie, avec n |
+| Classification | texte fixe tiré de `data.json` : « AI-classified, single pass, not human-reviewed » |
 
 Tous les chiffres viennent de `data.json`. Aucun n'est écrit à la main dans `index.html`. La méthode indique aussi le nombre de clauses ambiguës (portée potentielle plus large que la littérale).
 
@@ -214,12 +192,10 @@ Tous les chiffres viennent de `data.json`. Aucun n'est écrit à la main dans `i
     "corpus_frozen_on": "2026-11-xx", "generated_on": "2026-11-xx",
     "n_clauses": 0, "n_insurers": 0, "n_unspecified_line": 0, "n_ambiguous_scope": 0
   },
-  "evaluation": {
-    "n": 0, "accuracy": 0.0, "accuracy_ci95": [0.0, 0.0],
-    "kappa": 0.0, "confusion": [[0,0,0],[0,0,0],[0,0,0]],
-    "labels": ["exclusion", "conditional", "sub-limit"],
-    "scope_literal_agreement": 0.0, "scope_potential_agreement": 0.0,
-    "carveback_jaccard": 0.0, "trigger_jaccard": 0.0, "stability": 0.0
+  "classification": {
+    "method": "single pass, Claude Code session, published rulebook",
+    "model": "...", "classified_on": "2026-11-xx",
+    "human_reviewed": false, "reference_cases_consistent": "8/8"
   },
   "triggers": {"1": {"label": "AI-generated content", "definition": "..."}},
   "profiles": [
@@ -238,7 +214,7 @@ Tous les chiffres viennent de `data.json`. Aucun n'est écrit à la main dans `i
      "coverages": ["do", "epl", "fiduciary"], "form": "PC 51380 00 (06-24)", "category": "exclusion",
      "scope_literal": "all_ai", "scope_potential": "all_ai", "carvebacks": [],
      "triggers": [1,2,3,4,5,6,7], "evidence": "A", "status": "...", "summary": "...",
-     "source": "...", "url": "...", "llm": {"category": "exclusion", "differs": false}}
+     "source": "...", "url": "..."}
   ]
 }
 ```
@@ -251,6 +227,8 @@ Colonnes anglaises : `id`, `insurer`, `line`, `sub_line`, `coverages`, `form_num
 
 Non publiées : `texte_reformule` (remplacée par `summary`) et `note` (notes de travail en français). Toutes les lignes sont publiées, spécimen compris, avec leur `instrument_type`.
 
+Ces colonnes forment la **liste blanche** de `build_site_data.py` : aucune autre colonne n'est exportée, ni dans `site/corpus.csv`, ni dans `site/data.json`.
+
 ## 11. Page (`site/index.html`)
 
 Structure et textes : ceux de la maquette v2, dans cet ordre, avec les ajouts de la v0.4 :
@@ -258,7 +236,7 @@ Structure et textes : ceux de la maquette v2, dans cet ordre, avec les ajouts de
 2. Standard forms ;
 3. matrice, avec légende (dont l'indication d'ambiguïté de portée et la mention « carve-backs ») et note sur D&O et Cyber ;
 4. simulateur : profils, sélecteur de type d'IA, constat par branche (7.4), légende (7.5) ;
-5. Method and limits : définitions des sept déclencheurs ; règles R1 à R3 de la taxonomie, dont la mention que la rareté de la catégorie « conditional » est une convention de classement ; table de pertinence avec ses justifications et la mention de sa relecture ; nombre de clauses ambiguës ; puis What this page does not show ;
+5. Method and limits : mention « AI-classified, single pass, not human-reviewed », modèle et date ; contrôle de cohérence sur les cas de référence (présenté comme tel) ; « summaries machine-translated » ; définitions des sept déclencheurs ; règles R1 à R3 de la taxonomie, dont la mention que la rareté de la catégorie « conditional » est une convention de classement ; table de pertinence avec ses justifications et la mention de sa relecture ; nombre de clauses ambiguës ; puis What this page does not show ;
 6. pied de page : mention « Not legal or insurance advice », lien vers le dépôt, lien vers `corpus.csv`, crédit Vorp Labs (CC BY 4.0), date de gel du corpus.
 
 Contraintes :
@@ -271,15 +249,15 @@ Contraintes :
 ## 12. Tests (`tests/`, lancés par `uv run pytest -q`)
 
 1. `corpus.csv` : 19 colonnes, `id` uniques, valeurs autorisées (section 2.1).
-2. Aucune sortie publique (`site/data.json`, `site/corpus.csv`) ne contient de chaîne de la liste noire `tests/forbidden_strings.txt` (passages de définitions ISO, colonnes `note` et `texte_reformule`) ; les fichiers versionnés de `data/processed/` ne contiennent aucun passage de définition ISO de cette liste.
-3. `labels_manuels.csv` : un `id` par clause classée, valeurs autorisées (2.2), portée potentielle jamais plus étroite que la littérale, `garanties` rempli seulement pour les clauses D&O.
+2. Anti-fuite, sans liste noire ni texte ISO dans le dépôt : `site/corpus.csv` a exactement les colonnes de la section 10 ; chaque objet de `site/data.json` n'a que les clés de la section 9 ; aucune valeur de `texte_reformule` ni de `note` du corpus n'apparaît dans `site/` ; `short_quote` fait 25 mots au plus ; `justification` et `commentaire` de `classification.csv` font 40 mots au plus.
+3. `labels_manuels.csv` (V2) : validation conservée, ignorée tant que le fichier est absent.
 4. Ordre « la plus large » (6.3) sur des cas écrits à la main.
 5. Application de la portée (7.2) : chaque ligne de la table, testée.
 6. Constat par branche (7.4) sur un petit corpus fictif : hors champ, N, chaque résultat (dont *carve it back* et *may also apply*), phrase, « small sample », branche secondaire, colonne D&O / EPL.
 7. Cas de référence de `docs/taxonomie.md` (section 7) : résultats attendus pour le profil investisseurs en D&O (Berkley PC 51380 et 51381 : exclut ; PC 51382 : rétablit ; Cincinnati ML 3019 : en partie).
 8. `data.json` conforme au format de la section 9.
-9. Évaluation (section 4) sur des données fictives dont le résultat est connu (accord 100 %, accord nul).
-10. `classify.py` testé sans appel réseau : réponses du LLM simulées, y compris une réponse invalide.
+9. `classification.csv` (schéma) : colonnes de la section 3.3 ; valeurs dans les listes fermées ; déclencheurs entre 1 et 7 ; 42 lignes, `id` uniques et présents dans le corpus ; AIX-043 et AIX-018 absents ; portée potentielle jamais plus étroite que la littérale ; `garanties` vide hors D&O.
+10. Cas de référence (taxonomie, section 7) : les clauses correspondantes du corpus, retrouvées par leur numéro de formulaire, portent les valeurs du tableau (déclencheurs non testés quand le tableau dit « selon la source »).
 11. Concordance Python / JavaScript du simulateur sur les cas des tests 6 et 7.
 
 ## 13. Hors périmètre
@@ -289,7 +267,7 @@ Voir la liste V2 de `CLAUDE.md`. En particulier : pas de score, pas de carte gé
 ## 14. Décisions et points ouverts
 
 Tranché le 12/11/2026 :
-1. La valeur affichée est mon étiquette manuelle ; le LLM est présenté comme un résultat évalué (section 5).
+1. La valeur affichée est mon étiquette manuelle ; le LLM est présenté comme un résultat évalué (section 5). Remplacé par le point 6.
 2. `summary_en` est rédigée avec claude.ai, puis relue par moi (section 2.1).
 3. Les clauses de niveau D restent dans la matrice (hachurées) et dans le constat.
 
@@ -297,6 +275,11 @@ Tranché le 17/11/2026 (taxonomie v0.3) :
 4. Exceptions enregistrées à part et appliquées par le simulateur ; deux champs de portée ; déclencheurs des clauses génériques selon la branche.
 5. Type d'IA par profil avec sélecteur ; type agentique ; table de pertinence à trois niveaux ; EPL traitée par le champ `garanties`, matrice à quatre colonnes.
 
+Tranché le 26/11/2026 :
+6. Pas d'étiquetage ni de relecture humaine dans le pilote ; la page affiche la classification du LLM, présentée comme non relue ; vérification humaine en V2.
+7. Option express (17 h) : classification par Claude Code, un passage, sans API ; plus de `classify.py`, d'`evaluate.py` ni de mesure de stabilité dans le pilote (V2, coût estimé environ 2,40 $ avec Sonnet 5.5).
+8. `summary_en` traduite par Claude Code, signalée « machine-translated » (remplace le point 2).
+9. Test anti-fuite par liste blanche de colonnes et longueur maximale (section 12, test 2), sans liste noire.
+
 Ouvert :
-6. Modèle LLM exact et coût estimé, à fixer avant l'étape 2.
-7. Relecture de la table de pertinence par un courtier ou un souscripteur, avant de la présenter comme vérifiée.
+10. Relecture de la table de pertinence par un courtier ou un souscripteur (V2) ; d'ici là, la page la présente comme un jugement éditorial non relu.

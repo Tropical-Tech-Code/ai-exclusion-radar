@@ -33,10 +33,10 @@ Pilote de portfolio « Radar des exclusions IA + simulateur de trou de couvertur
 - 10/11/2026 : simulateur à 5 profils prêts à l'emploi : chatbot service client ; marketing généré par IA ; IA intégrée à un produit ; décisions automatisées (recrutement, crédit) ; stratégie IA communiquée aux investisseurs.
 - 10/11/2026 : livrable = page statique (HTML + JavaScript lisant un JSON produit par le pipeline), publiée par GitHub Pages depuis site/ via GitHub Actions ; docs/ réservé aux notes ; dépôt public nécessaire (procédure CADRE.md section 7).
 - 10/11/2026 : « carte » = matrice assureurs × branches ; carte géographique en V2.
-- 10/11/2026 : agents : un seul appel LLM par clause, boucle Python simple, sans framework ; sortie JSON imposée : categorie, portee (IA générative / toute IA), declencheurs, justification + confiance ; température 0, réponses brutes dans data/interim/ ; tout le reste en code déterministe. Vérification à la source avant la classification.
+- 10/11/2026 (REMPLACÉE le 26/11 par l'option express (spécification v0.6)) : agents : un seul appel LLM par clause, boucle Python simple, sans framework ; sortie JSON imposée : categorie, portee (IA générative / toute IA), declencheurs, justification + confiance ; température 0, réponses brutes dans data/interim/ ; tout le reste en code déterministe. Vérification à la source avant la classification.
 - 10/11/2026 : déclencheurs (liste fermée) : 1 contenus générés ; 2 agent conversationnel ; 3 IA intégrée à un produit ou service vendu ; 4 décisions automatisées ou aide à la décision ; 5 gouvernance et déclarations sur l'IA ; 6 non-respect de lois sur l'IA ; 7 défaut de détection de contenus IA de tiers.
 - 10/11/2026 : sources : crédit Vorp Labs (CC BY 4.0) ; Risklytics et FilingFocus utilisés comme pistes, sans republier leurs tableaux ; formulaires ISO résumés, jamais republiés ; téléchargements par moi dans data/raw/ ; vérification à l'œil par moi, report par Claude Code ; date de gel du corpus affichée.
-- 10/11/2026 : fonctionnalités indispensables : corpus publiable ; classification + mesure d'accord ; matrice ; simulateur ; page ; dépôt public avec README anglais. Souhaitables : profil sur mesure, filtres, détail d'une clause au clic, double lecture entreprise / assureur.
+- 10/11/2026 : fonctionnalités indispensables : corpus publiable ; classification par LLM, sans mesure d'accord ; matrice ; simulateur ; page ; dépôt public avec README anglais. Souhaitables : profil sur mesure, filtres, détail d'une clause au clic, double lecture entreprise / assureur.
 - 10/11/2026 : la page nomme l'assureur et le formulaire (« Berkley – PC 51380 »).
 - 11/11/2026 : relecture critique de la maquette par un autre assistant IA (Max), corrections adoptées :
   - titre « What AI could your liability insurance stop covering? », sous-titre « filed to remove AI-related cover » ;
@@ -45,26 +45,32 @@ Pilote de portfolio « Radar des exclusions IA + simulateur de trou de couvertur
   - portée (GenAI / All AI), sous-branche et niveau de preuve (D hachuré) affichés dans chaque case ;
   - sous-limite présentée comme garantie plafonnée (style distinct) ; statut « Not adopted » ;
   - note sur D&O et Cyber : grands comptes souvent hors dépôts, case vide peu informative ;
-  - validation : étiquetage manuel des 43 clauses, kappa, matrice de confusion, 3 passages pour la stabilité ;
+  - validation (REMPLACÉE le 26/11 par l'option express (spécification v0.6)) : étiquetage manuel des 43 clauses, kappa, matrice de confusion, 3 passages pour la stabilité ;
   - section « What this page does not show » ; contraste corrigé ; DOM construit avec textContent.
 - 11/11/2026 : AIX-043 (spécimen DAC Beachcroft) gardé dans le CSV comme « spécimen, reprend PC 51380 », exclu de la matrice et de la classification, cité comme signe de diffusion à Londres.
 - 12/11/2026 : spécification v0.2 dans docs/specification.md, seule source qui fait foi pour le développement.
-- 12/11/2026 : la page affiche l'étiquette manuelle de chaque clause ; la classification du LLM est présentée comme un résultat évalué (accord avec intervalle de Wilson, kappa, matrice de confusion, portée, Jaccard des déclencheurs, stabilité sur 3 passages).
+- 12/11/2026 (REMPLACÉE le 26/11/2026, voir plus bas) : la page affiche l'étiquette manuelle de chaque clause ; la classification du LLM est présentée comme un résultat évalué (accord avec intervalle de Wilson, kappa, matrice de confusion, portée, Jaccard des déclencheurs, stabilité sur 3 passages).
 - 12/11/2026 : colonne summary_en ajoutée en 19e position du corpus, rédigée avec claude.ai et relue par moi ; seul texte descriptif publié.
 - 12/11/2026 : clauses de niveau D gardées dans la matrice (hachurées) et dans le constat par branche.
-- 16/11/2026 : découpage, environ 18 h : A lignes B dans SERFF et contradictions (2 h) ; B docs/taxonomie.md (1 h) ; C étiquetage manuel et résumés anglais (3 h) ; D projet uv, check_corpus.py, premiers tests (1,5 h) ; E classify.py, tests sans réseau, 3 passages (2 h) ; F evaluate.py (1 h) ; G build_site_data.py, table des groupes, test anti-fuite (2 h) ; H site/index.html (2 h) ; I publication et contrôle final (2,5 h). Règle : l'étiquetage manuel (C) précède la classification (E).
-- 16/11/2026 : dépendances : livrable aucune ; pipeline bibliothèque standard ; agents anthropic ; dev pytest.
-- 16/11/2026 : publication selon CADRE.md section 7 ; data/processed/ versionné (corpus, étiquettes, classification, évaluation) ; data/raw/ et data/interim/ non versionnés ; test anti-fuite étendu à data/processed/ ; colonne note relue avant le passage en public.
+- 16/11/2026 (étapes C et F et règle d'étiquetage manuel REMPLACÉES le 26/11/2026, voir plus bas) : découpage, environ 18 h : A lignes B dans SERFF et contradictions (2 h) ; B docs/taxonomie.md (1 h) ; C étiquetage manuel et résumés anglais (3 h) ; D projet uv, check_corpus.py, premiers tests (1,5 h) ; E classify.py, tests sans réseau, 3 passages (2 h) ; F evaluate.py (1 h) ; G build_site_data.py, table des groupes, test anti-fuite (2 h) ; H site/index.html (2 h) ; I publication et contrôle final (2,5 h). Règle : l'étiquetage manuel (C) précède la classification (E).
+- 16/11/2026 (REMPLACÉE le 26/11 par l'option express (spécification v0.6)) : dépendances : livrable aucune ; pipeline bibliothèque standard ; agents anthropic ; dev pytest. anthropic non utilisé dans le pilote ; décision de le retirer ou non à l'étape I.
+- 16/11/2026 (REMPLACÉE le 26/11 par l'option express (spécification v0.6)) : publication selon CADRE.md section 7 ; data/processed/ versionné (corpus, étiquettes, classification, évaluation) ; data/raw/ et data/interim/ non versionnés ; test anti-fuite étendu à data/processed/ ; colonne note relue avant le passage en public.
 - 17/11/2026 : étape A réduite aux lignes qui changent un résultat (AIX-019, AIX-011) ; les autres lignes B restent « à vérifier » et sont affichées avec leur niveau de preuve.
 - 17/11/2026 : AIX-011 fusionnée dans AIX-010 ; variantes Berkley PC 51381 et PC 51382 ajoutées (AIX-044, AIX-045).
 - 17/11/2026 : taxonomie v0.3 (docs/taxonomie.md) : exceptions enregistrées à part et appliquées par le simulateur, « conditionnelle » rare = convention de classement ; portée littérale et potentielle, lecture stricte par défaut, « may also apply » compté à part ; définition ISO : portée potentielle « toute IA » ; clause générique : déclencheurs 1 à 7 en D&O, E&O, Cyber, 1-2-3-4-7 en RC G ; type d'IA par profil avec sélecteur ; pertinence à trois niveaux ; EPL via le champ garanties, matrice à quatre colonnes.
-- 17/11/2026 : spécification v0.4 : six champs d'étiquetage, sept résultats possibles dans le simulateur, onze tests.
-- 18/11/2026 : plan initial maintenu (étapes C à I, sélecteur compris).
+- 17/11/2026 (REMPLACÉE le 26/11 par l'option express (spécification v0.6)) : spécification v0.4 : six champs d'étiquetage, sept résultats possibles dans le simulateur, onze tests.
+- 18/11/2026 (REMPLACÉE le 26/11 par l'option express (spécification v0.6)) : plan initial maintenu (étapes C à I, sélecteur compris).
 - 18/11/2026 : « Max » est un autre assistant IA : jamais présenté comme expert ni comme humain ; une IA ne peut ni étiqueter la référence ni servir de second annotateur ; la table de pertinence n'est dite « relue » qu'après relecture par un humain du métier.
+- 18/11/2026 : Python 3.11 conservé ; requires-python >=3.11.
+- 26/11/2026 : pas d'étiquetage ni de relecture humaine dans le pilote ; la page affiche la classification du LLM, avec la mention « AI-classified (<modèle>, single pass) following a published rulebook; not reviewed by a human » ; aucun taux d'accord ni kappa ; vérification humaine en V2. Remplace les décisions du 12/11 et du 16/11 sur l'étiquette manuelle.
+- 26/11/2026 : option express (spécification v0.6) : classification par Claude Code en session, un passage, sans API ni clé ni stabilité ; sortie data/processed/classification.csv ; contrôles = schéma + cohérence avec les cas de référence (jamais présentée comme exactitude). Classification par API (3 passages, stabilité) en V2. Étape F supprimée.
+- 26/11/2026 : summary_en traduite par Claude Code, signalée « machine-translated ».
+- 26/11/2026 : test anti-fuite par liste blanche de colonnes et de clés + longueurs maximales (spécification, test 2) ; plus de liste noire.
 
 ## Avancement
 
-État au 16/11/2026, environ 32 % du pilote.
+État au 26/11/2026 : spécification v0.6 (express) et taxonomie v0.4 en place ; environ 45 % du pilote. Reste à faire : E (classification), G (données du site), H (page), I (publication) ; environ 9 h.
+Acquis au 16/11/2026 (environ 32 % du pilote à l'époque) :
 - Cadrage terminé (points 1 à 9) ; maquette v2 dans docs/maquette.html ; spécification dans docs/specification.md.
 - Dépôt privé ; corpus versionné : 44 lignes, 19 colonnes (summary_en vide), 10 vérifiées à la source (AIX-001, 002, 003, 010, 012, 013, 019, 043, 044, 045).
 - Constats : PC 51380 modifie PC 51000 DO, EPL et FLI (pas d'E&O) ; UMS 20 05 (Specialty Umbrella) exclut toute responsabilité liée à l'IA générative, UMU 20 45 (Commercial Umbrella) seulement dommages corporels, matériels et atteintes personnelles ou publicitaires.
@@ -73,13 +79,14 @@ Pilote de portfolio « Radar des exclusions IA + simulateur de trou de couvertur
 
 ## Reprise
 
-1. Étape C : entraînement sur des cas de référence, puis étiquetage manuel par moi dans data/processed/labels_manuels.csv, sans aucune proposition d'une IA ; puis résumés summary_en.
-2. Étape D : en cours (projet uv, check_corpus.py, premiers tests).
-3. Étape E : classification par le LLM, après l'étiquetage.
+1. Étape E : classification par Claude Code en session (un passage, spécification v0.6) vers data/processed/classification.csv ; summary_en traduite par Claude Code, signalée « machine-translated ».
+2. Étape G : build_site_data.py, table des groupes, test anti-fuite par liste blanche.
+3. Étape H : site/index.html ; étape I : publication et contrôle final.
+(Étapes C et F supprimées ; étape D terminée : uv run pytest = 26 réussis, 1 ignoré au 26/11/2026.)
 
 ## Points ouverts
 
 - Relecture humaine (courtier ou souscripteur) de la table de pertinence.
-- Clé API Anthropic à créer avant l'étape E (seulement dans .env).
-- Modèle LLM et coût à fixer avant l'étape E.
-- Test anti-fuite (étape G) : trouver une forme de liste noire qui ne recopie pas de texte ISO dans le dépôt.
+- Clé API Anthropic, choix du modèle et coût : déplacés en V2 (coût estimé environ 2,40 $ avec Sonnet 5.5).
+- Test anti-fuite : liste noire supprimée, remplacée par liste blanche et longueurs maximales (spécification, test 2).
+- Modèle de l'étape E à relever par /status.
