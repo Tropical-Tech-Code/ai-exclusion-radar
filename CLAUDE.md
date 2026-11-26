@@ -67,11 +67,15 @@ Pilote de portfolio « Radar des exclusions IA + simulateur de trou de couvertur
 - 26/11/2026 : summary_en traduite par Claude Code, signalée « machine-translated ».
 - 26/11/2026 : test anti-fuite par liste blanche de colonnes et de clés + longueurs maximales (spécification, test 2) ; plus de liste noire.
 - 26/11/2026 : étape E faite. 42 clauses classées par Claude Code (modèle : Claude Sonnet 5.5, claude-sonnet-5-5, d'après le contexte de session ; /status à confirmer), un passage, le 26/11/2026. Taxonomie v0.5 : clauses non adoptées classées, statut issu des données prioritaire à l'affichage.
+- 26/11/2026 : commit de l'étape E : ef32afb (poussé par moi).
+- 26/11/2026 : découpage de G (décidé dans claude.ai) : G1 = summary_en, src/groupes.py, src/simulateur.py et tests 4, 5, 6, 7 ; G2 = src/build_site_data.py (site/data.json section 9, site/corpus.csv section 10, par liste blanche) et tests 2 et 8 ; le script G2 est lancé par moi, car il écrit des fichiers.
+- 26/11/2026 : phrase du constat sans résultat net (spécification 7.4, point 5) : « Of N: no clause clearly applies. » ; la ligne « + m more may also apply (ambiguous wording) » est inchangée. À reporter dans la spécification (7.4) au commit de G2.
+- 26/11/2026 : choix de G1 validés : build_clause dans src/simulateur.py (conversion corpus + classification vers les codes anglais de data.json) ; line_finding écarte les clauses non adoptées et les organismes de normalisation ; « small sample » seulement pour N = 1 ou 2 ; Philadelphia Indemnity et Tokio Marine America fusionnés dans le groupe « Tokio Marine » (src/groupes.py).
 - 26/11/2026 : AIX-033 (Chubb), branche « non précisée » : déclencheurs 1;2;3;4;7 conservés ; hors matrice et hors simulateur (spécification 6.1). AIX-041 : liste de déclencheurs vide. Test 9 accepte une liste vide.
 
 ## Avancement
 
-État au 26/11/2026 : spécification v0.6 (express) et taxonomie v0.5 en place ; étape E faite (data/processed/classification.csv, 42 clauses ; tests 9 et 10 dans tests/test_classification.py, 51 tests verts). Reste à faire : G (données du site), H (page), I (publication).
+État au 26/11/2026 : spécification v0.6 (express) et taxonomie v0.5 en place ; étape E faite (data/processed/classification.csv, 42 clauses ; tests 9 et 10 dans tests/test_classification.py, 51 tests verts). G1 faite : summary_en rempli pour les 44 lignes (machine-translated, niveaux C et D « reportedly »), src/groupes.py, src/simulateur.py, tests 4, 5, 6, 7 (96 tests verts, 1 ignoré). Reste à faire : G2 (build_site_data.py, tests 2 et 8), H (page), I (publication).
 Acquis au 16/11/2026 (environ 32 % du pilote à l'époque) :
 - Cadrage terminé (points 1 à 9) ; maquette v2 dans docs/maquette.html ; spécification dans docs/specification.md.
 - Dépôt privé ; corpus versionné : 44 lignes, 19 colonnes (summary_en vide), 10 vérifiées à la source (AIX-001, 002, 003, 010, 012, 013, 019, 043, 044, 045).
@@ -81,7 +85,7 @@ Acquis au 16/11/2026 (environ 32 % du pilote à l'époque) :
 
 ## Reprise
 
-1. Prochaine étape : G (build_site_data.py, table des groupes, test anti-fuite par liste blanche) ; summary_en à traduire par Claude Code, signalée « machine-translated ».
+1. Prochaine étape : G2 (src/build_site_data.py : site/data.json section 9, site/corpus.csv section 10, par liste blanche ; tests 2 et 8). Je lance moi-même le script, car il écrit des fichiers. Reporter la phrase de 7.4 dans la spécification au commit de G2, et réutiliser simulateur.build_clause.
 2. Étape H : site/index.html ; étape I : publication et contrôle final.
 (Étapes C et F supprimées ; étape D terminée : uv run pytest = 26 réussis, 1 ignoré au 26/11/2026.)
 
@@ -91,3 +95,4 @@ Acquis au 16/11/2026 (environ 32 % du pilote à l'époque) :
 - Clé API Anthropic, choix du modèle et coût : déplacés en V2 (coût estimé environ 2,40 $ avec Sonnet 5.5).
 - Test anti-fuite : liste noire supprimée, remplacée par liste blanche et longueurs maximales (spécification, test 2).
 - Modèle de l'étape E à relever par /status.
+- V2 : vérifier à la source AIX-021 et AIX-023 (reprise éventuelle de la définition ISO).
