@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+import simulateur as sim
+
 RACINE = Path(__file__).resolve().parent.parent
 CORPUS = RACINE / "data" / "processed" / "corpus.csv"
 CLASSIFICATION = RACINE / "data" / "processed" / "classification.csv"
@@ -138,23 +140,8 @@ def test_textes_presents_et_longueurs_maximales(lignes):
 #   AIX-041 = QBE (détournement d'accès à des modèles, niveau C)
 # Déclencheurs : None quand le tableau dit « selon la source » (non testés).
 
-TOUS = {"1", "2", "3", "4", "5", "6", "7"}
-RC_G = {"1", "2", "3", "4", "7"}
-D_O_EPL_FID = {"do", "epl", "fiduciaire"}
-
-CAS_DE_REFERENCE = {
-    "AIX-001": ("exclusion", "ia_generative", "toute_ia", set(), RC_G, set()),
-    "AIX-002": ("exclusion", "ia_generative", "toute_ia", set(), RC_G, set()),
-    "AIX-010": ("exclusion", "toute_ia", "toute_ia", set(), TOUS, D_O_EPL_FID),
-    "AIX-044": ("exclusion", "toute_ia", "toute_ia", {"garantie_A"}, TOUS, D_O_EPL_FID),
-    "AIX-045": ("exclusion", "toute_ia", "toute_ia", {"titres", "actionnaires"}, TOUS, D_O_EPL_FID),
-    "AIX-019": (
-        "exclusion", "ia_generative", "toute_ia",
-        {"actionnaires_sous_condition", "garantie_A"}, TOUS, {"do"},
-    ),
-    "AIX-033": ("conditionnelle", "non_precisee", "non_precisee", set(), None, set()),
-    "AIX-041": ("sous-limite", "non_precisee", "non_precisee", set(), None, set()),
-}
+# La table des valeurs attendues est dans simulateur.REFERENCE_CASES (codes anglais) ;
+# les lignes du CSV sont converties par simulateur.build_clause.
 
 # Repère dans le corpus pour vérifier que l'id désigne bien la clause attendue.
 REPERES_CORPUS = {
@@ -169,17 +156,26 @@ REPERES_CORPUS = {
 }
 
 
-@pytest.mark.parametrize("id_", sorted(CAS_DE_REFERENCE))
-def test_cas_de_reference(id_, par_id):
-    categorie, litterale, potentielle, exceptions, declencheurs, garanties = CAS_DE_REFERENCE[id_]
-    ligne = par_id[id_]
-    assert ligne["categorie"] == categorie
-    assert ligne["portee_litterale"] == litterale
-    assert ligne["portee_potentielle"] == potentielle
-    assert set(liste(ligne["exceptions"])) == exceptions
-    assert set(liste(ligne["garanties"])) == garanties
-    if declencheurs is not None:
-        assert set(liste(ligne["declencheurs"])) == declencheurs
+@pytest.mark.parametrize("id_", sorted(sim.REFERENCE_CASES))
+def test_cas_de_reference(id_, par_id, corpus):
+    ligne_corpus = next(ligne for ligne in corpus if ligne["id"] == id_)
+    clause = sim.build_clause(ligne_corpus, par_id[id_])
+    attendu = sim.REFERENCE_CASES[id_]
+    assert clause["category"] == attendu["category"]
+    assert clause["scope_literal"] == attendu["scope_literal"]
+    assert clause["scope_potential"] == attendu["scope_potential"]
+    assert set(clause["carvebacks"]) == attendu["carvebacks"]
+    assert set(clause["coverages"]) == attendu["coverages"]
+    if attendu["triggers"] is not None:
+        assert set(clause["triggers"]) == attendu["triggers"]
+    assert sim.matches_reference(clause)
+
+
+def test_cohérence_globale_des_cas_de_reference(par_id, corpus):
+    corpus_par_id = {ligne["id"]: ligne for ligne in corpus}
+    clauses = [sim.build_clause(corpus_par_id[i], ligne) for i, ligne in par_id.items()]
+    assert len(sim.REFERENCE_CASES) == 8
+    assert sim.reference_consistency(clauses) == (8, 8)
 
 
 @pytest.mark.parametrize("id_", sorted(REPERES_CORPUS))

@@ -1,0 +1,1102 @@
+{
+  "meta": {
+    "corpus_frozen_on": "2026-11-17",
+    "generated_on": "2026-11-26",
+    "n_clauses": 42,
+    "n_insurers": 26,
+    "n_unspecified_line": 1,
+    "n_ambiguous_scope": 14
+  },
+  "classification": {
+    "method": "single pass, Claude Code session, published rulebook",
+    "model": "Claude Sonnet 5.5 (claude-sonnet-5-5)",
+    "classified_on": "2026-11-26",
+    "human_reviewed": false,
+    "reference_cases_consistent": "8/8"
+  },
+  "triggers": {
+    "1": {
+      "label": "AI-generated content",
+      "definition": "Damage caused by text, images, sound, video or code produced by AI, including harm to reputation or copyright."
+    },
+    "2": {
+      "label": "Conversational agent",
+      "definition": "Statements, promises or commitments made by a chatbot or virtual assistant."
+    },
+    "3": {
+      "label": "AI in a product or service sold",
+      "definition": "The insured's products or services that embed AI."
+    },
+    "4": {
+      "label": "Automated decisions",
+      "definition": "Decisions or recommendations made or assisted by AI (hiring, credit, diagnosis, pricing...)."
+    },
+    "5": {
+      "label": "AI governance and disclosures",
+      "definition": "How the company oversees AI (policies, procedures, training) and what it says about AI to investors or the public."
+    },
+    "6": {
+      "label": "Non-compliance with AI laws",
+      "definition": "Breach of laws or regulations governing AI, and requests or orders from authorities linked to AI."
+    },
+    "7": {
+      "label": "Failure to detect third-party AI",
+      "definition": "Failure by the insured to spot AI-produced content from a third party (deepfake, forged document, impersonation fraud) where the loss results from it."
+    }
+  },
+  "profiles": [
+    {
+      "name": "Customer-service chatbot",
+      "triggers": [
+        2,
+        1
+      ],
+      "ai_type_default": "generative",
+      "ai_types": [
+        "generative",
+        "agentic"
+      ]
+    },
+    {
+      "name": "AI-generated marketing",
+      "triggers": [
+        1
+      ],
+      "ai_type_default": "generative",
+      "ai_types": [
+        "generative"
+      ]
+    },
+    {
+      "name": "AI built into a product",
+      "triggers": [
+        3,
+        1
+      ],
+      "ai_type_default": "generative",
+      "ai_types": [
+        "generative",
+        "predictive",
+        "agentic"
+      ]
+    },
+    {
+      "name": "Automated hiring or credit decisions",
+      "triggers": [
+        4,
+        6
+      ],
+      "ai_type_default": "predictive",
+      "ai_types": [
+        "predictive",
+        "generative",
+        "agentic"
+      ]
+    },
+    {
+      "name": "AI strategy told to investors",
+      "triggers": [
+        5,
+        6
+      ],
+      "ai_type_default": "n/a",
+      "ai_types": []
+    }
+  ],
+  "relevance": {
+    "Customer-service chatbot": {
+      "GL": {
+        "level": "primary",
+        "why": "Coverage B (personal and advertising injury) covers defamation and privacy harm caused by the chatbot's statements."
+      },
+      "D&O": {
+        "level": "secondary",
+        "why": "A claim against the entity over commitments made in its name is possible but rare."
+      },
+      "E&O": {
+        "level": "primary",
+        "why": "Bad advice given to a client by the chatbot is a professional error."
+      },
+      "Cyber": {
+        "level": "primary",
+        "why": "A chatbot can leak personal data or be manipulated into doing so."
+      }
+    },
+    "AI-generated marketing": {
+      "GL": {
+        "level": "primary",
+        "why": "Advertising injury and copyright infringement in an advertisement."
+      },
+      "D&O": {
+        "level": "out-of-scope",
+        "why": "No typical management claim."
+      },
+      "E&O": {
+        "level": "secondary",
+        "why": "Mostly for agencies and content providers."
+      },
+      "Cyber": {
+        "level": "secondary",
+        "why": "The media liability cover of some cyber policies covers published content."
+      }
+    },
+    "AI built into a product": {
+      "GL": {
+        "level": "primary",
+        "why": "Products liability covers bodily injury and property damage caused by the product."
+      },
+      "D&O": {
+        "level": "out-of-scope",
+        "why": "Falls under the investor profile if the company communicates about this product."
+      },
+      "E&O": {
+        "level": "primary",
+        "why": "Technology E&O covers a product or service that fails to perform."
+      },
+      "Cyber": {
+        "level": "secondary",
+        "why": "Security flaw or data leak through the product."
+      }
+    },
+    "Automated hiring or credit decisions": {
+      "GL": {
+        "level": "secondary",
+        "why": "Bodily injury or property damage caused by automated equipment."
+      },
+      "D&O": {
+        "level": "primary",
+        "why": "Hiring discrimination falls under EPL; only clauses covering EPL are counted."
+      },
+      "E&O": {
+        "level": "primary",
+        "why": "A wrong credit decision or recommendation for a client."
+      },
+      "Cyber": {
+        "level": "secondary",
+        "why": "Personal data processing and penalties under AI laws."
+      }
+    },
+    "AI strategy told to investors": {
+      "GL": {
+        "level": "out-of-scope",
+        "why": "No bodily injury, property damage or advertising injury."
+      },
+      "D&O": {
+        "level": "primary",
+        "why": "Shareholder actions for AI-washing, the core AI risk in D&O."
+      },
+      "E&O": {
+        "level": "out-of-scope",
+        "why": "No service rendered to a client."
+      },
+      "Cyber": {
+        "level": "out-of-scope",
+        "why": "Not a cyber exposure for this use. Borderline case not covered by the corpus: fiduciary liability if AI is used to run a pension plan."
+      }
+    }
+  },
+  "standard_forms": [
+    {
+      "id": "AIX-001",
+      "form": "CG 40 47 01 26",
+      "line": "GL",
+      "sub_line": "RC générale, garanties A et B",
+      "scope_literal": "genai",
+      "scope_potential": "all_ai",
+      "status": "approuvé (MI, 2025-07-31) ; en attente (TX, 2026-06)",
+      "evidence": "A"
+    },
+    {
+      "id": "AIX-002",
+      "form": "CG 40 48 01 26",
+      "line": "GL",
+      "sub_line": "RC générale, garantie B seule",
+      "scope_literal": "genai",
+      "scope_potential": "all_ai",
+      "status": "approuvé (MI, 2025-07-31)",
+      "evidence": "A"
+    },
+    {
+      "id": "AIX-003",
+      "form": "CG 35 08 01 26",
+      "line": "GL",
+      "sub_line": "Produits / après livraison",
+      "scope_literal": "genai",
+      "scope_potential": "all_ai",
+      "status": "approuvé (MI, 2025-07-31)",
+      "evidence": "A"
+    },
+    {
+      "id": "AIX-004",
+      "form": "CU 34 69",
+      "line": "GL",
+      "sub_line": "Umbrella, garanties A et B",
+      "scope_literal": "genai",
+      "scope_potential": "all_ai",
+      "status": "approuvé (MI, 2025-07-31)",
+      "evidence": "B"
+    },
+    {
+      "id": "AIX-005",
+      "form": "CU 34 70",
+      "line": "GL",
+      "sub_line": "Umbrella, garantie B seule",
+      "scope_literal": "genai",
+      "scope_potential": "all_ai",
+      "status": "approuvé (MI, 2025-07-31)",
+      "evidence": "B"
+    },
+    {
+      "id": "AIX-006",
+      "form": "CX 34 12",
+      "line": "GL",
+      "sub_line": "Excess",
+      "scope_literal": "genai",
+      "scope_potential": "all_ai",
+      "status": "approuvé (MI, 2025-07-31)",
+      "evidence": "B"
+    },
+    {
+      "id": "AIX-007",
+      "form": "BP 18 41",
+      "line": "GL",
+      "sub_line": "Multirisque PME (BOP)",
+      "scope_literal": "genai",
+      "scope_potential": "all_ai",
+      "status": "en attente (MI)",
+      "evidence": "B"
+    },
+    {
+      "id": "AIX-008",
+      "form": "CY 20 85",
+      "line": "Cyber",
+      "sub_line": "Cyber",
+      "scope_literal": "genai",
+      "scope_potential": "all_ai",
+      "status": "approuvé (MI, 2026-06-08)",
+      "evidence": "B"
+    },
+    {
+      "id": "AIX-009",
+      "form": "AP 7000",
+      "line": "GL",
+      "sub_line": "Multirisque artisans (BOP)",
+      "scope_literal": "genai",
+      "scope_potential": "genai",
+      "status": "approuvé (MI, 2026-09-14)",
+      "evidence": "B"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "AIX-010",
+      "insurer": "W. R. Berkley",
+      "line": "D&O",
+      "sub_line": "D&O, EPL, fiduciaire",
+      "coverages": [
+        "do",
+        "epl",
+        "fiduciary"
+      ],
+      "form": "PC 51380 00 (06-24)",
+      "category": "exclusion",
+      "scope_literal": "all_ai",
+      "scope_potential": "all_ai",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "evidence": "A",
+      "status": "enregistré (CT, 16/01/2025, dépôt EPL MRTN-134295516) ; dépôt D&O jumeau MRTN-134295476 retiré le 12/09/2025 après une objection portant sur la période de déclaration prolongée, sans lien avec l'exclusion IA ; autres États non vérifiés",
+      "summary": "Absolute exclusion: any claim connected to AI being used, rolled out or built, regardless of who uses it, including generated content, missed detection, governance, AI-enabled products, public statements about AI and breaches of AI laws.",
+      "source": "Vorp Labs ; National Law Review (Hunton) ; SERFF CT MRTN-134295516",
+      "url": "https://www.hunton.com/assets/htmldocuments/noindex/PC-51380-00-06-24-Artificial-Intelligence-Exclusion-Absolute.pdf"
+    },
+    {
+      "id": "AIX-012",
+      "insurer": "Great American",
+      "line": "GL",
+      "sub_line": "Umbrella (Specialty Umbrella Policy)",
+      "coverages": [],
+      "form": "UMS 20 05 01 26",
+      "category": "exclusion",
+      "scope_literal": "genai",
+      "scope_potential": "all_ai",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "A",
+      "status": "approuvé (WA, 2025-11-14 ; MI, 2025-11-05)",
+      "summary": "Excludes all liability arising from generative AI in a specialty umbrella policy, without distinguishing coverage parts; broader than the ISO forms and based on the ISO definition.",
+      "source": "Vorp Labs ; SERFF Washington GACX-134710006",
+      "url": "https://serff-sfa.naic.org/serff/sfa/home/WA"
+    },
+    {
+      "id": "AIX-013",
+      "insurer": "Great American",
+      "line": "GL",
+      "sub_line": "Umbrella (Commercial Umbrella Policy)",
+      "coverages": [],
+      "form": "UMU 20 45",
+      "category": "exclusion",
+      "scope_literal": "genai",
+      "scope_potential": "all_ai",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "A",
+      "status": "approuvé (WA, 2025-11-14)",
+      "summary": "Excludes bodily injury, property damage and personal or advertising injury arising from generative AI in a commercial umbrella; same scope as the ISO forms, narrower than the same insurer's specialty umbrella form.",
+      "source": "Vorp Labs ; Risklytics Michigan",
+      "url": "https://vorplabs.com/ai-insurance-exclusions"
+    },
+    {
+      "id": "AIX-014",
+      "insurer": "Great American",
+      "line": "GL",
+      "sub_line": "RC agricole (programme AgriPak)",
+      "coverages": [],
+      "form": "AL 76 83",
+      "category": "exclusion",
+      "scope_literal": "genai",
+      "scope_potential": "genai",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "B",
+      "status": "approuvé (MI, 2026-02-17)",
+      "summary": "Generative AI exclusion in the miscellaneous liability cover of an agricultural program.",
+      "source": "Risklytics, page Michigan (données SERFF au 16/09/2026)",
+      "url": "https://www.risklytics.ai/ai-exclusions/states/mi/"
+    },
+    {
+      "id": "AIX-015",
+      "insurer": "Great American",
+      "line": "GL",
+      "sub_line": "RC agricole, garantie I seule",
+      "coverages": [],
+      "form": "AL 76 84",
+      "category": "exclusion",
+      "scope_literal": "genai",
+      "scope_potential": "genai",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "B",
+      "status": "approuvé (MI, 2026-02-17)",
+      "summary": "Variant limited to a single coverage part of the agricultural program.",
+      "source": "Risklytics, page Michigan (données SERFF au 16/09/2026)",
+      "url": "https://www.risklytics.ai/ai-exclusions/states/mi/"
+    },
+    {
+      "id": "AIX-016",
+      "insurer": "Hamilton",
+      "line": "E&O",
+      "sub_line": "RC professionnelle",
+      "coverages": [],
+      "form": "PL3026 (rapporté)",
+      "category": "exclusion",
+      "scope_literal": "genai",
+      "scope_potential": "genai",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "evidence": "C",
+      "status": "déposé (rapporté)",
+      "summary": "According to press reports, excludes any claim, wrongdoing, damage or defense cost even loosely connected to the insured's use of generative AI; some sources mention named tools.",
+      "source": "Hunton Andrews Kurth (Law360)",
+      "url": "https://www.hunton.com/insights/publications/how-insurance-policies-are-adapting-to-ai-risk"
+    },
+    {
+      "id": "AIX-017",
+      "insurer": "Tokio Marine",
+      "line": "E&O",
+      "sub_line": "E&O technologie et cyber intégrés ; RC média",
+      "coverages": [],
+      "form": "non communiqué",
+      "category": "exclusion",
+      "scope_literal": "genai",
+      "scope_potential": "genai",
+      "carvebacks": [],
+      "triggers": [
+        1
+      ],
+      "evidence": "C",
+      "status": "déposé (CA)",
+      "summary": "Reportedly removes cover for injury committed in the insured's own advertising or in content produced for third parties using generative AI.",
+      "source": "Hunton Andrews Kurth ; National Law Review",
+      "url": "https://natlawreview.com/article/insurance-when-ai-agents-are-decision-makers"
+    },
+    {
+      "id": "AIX-019",
+      "insurer": "Cincinnati Insurance",
+      "line": "D&O",
+      "sub_line": "D&O : 7 polices (sociétés cotées et non cotées, associations, copropriétés, institutions financières, santé, enseignement)",
+      "coverages": [
+        "do"
+      ],
+      "form": "ML 3019 05 25",
+      "category": "exclusion",
+      "scope_literal": "genai",
+      "scope_potential": "all_ai",
+      "carvebacks": [
+        "securityholders_conditional",
+        "side_a"
+      ],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "evidence": "A",
+      "status": "approuvé ou enregistré dans 12 États (CT, FL, GA, IA, IL, IN, MA, MD, NC, OH, PA, WI), du 21/08 au 13/11/2025 ; variante ML 3019 IL",
+      "summary": "Excludes, across seven D&O policies, claims linked to an insured's development, rollout or use of AI (generated content, missed detection, governance, product features, chatbots, malfunctions), AI statements, AI laws and regulator requests. Carve-backs: derivative and shareholder actions without insider involvement; Side A losses only.",
+      "source": "SERFF OH CNNA-134641044 ; Risklytics ; FilingFocus",
+      "url": "https://filingfocus.com/insurance-coverages/ai-exclusion"
+    },
+    {
+      "id": "AIX-020",
+      "insurer": "Frederick Mutual",
+      "line": "GL",
+      "sub_line": "non précisée",
+      "coverages": [],
+      "form": "non communiqué",
+      "category": "exclusion",
+      "scope_literal": "all_ai",
+      "scope_potential": "all_ai",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "C",
+      "status": "déposé",
+      "summary": "According to press reports, a general AI exclusion not limited to generative AI, relying on a circular definition of AI.",
+      "source": "The Insurer, via Reuters (oct. 2025)",
+      "url": "https://www.itiger.com/hans/news/2578951838"
+    },
+    {
+      "id": "AIX-021",
+      "insurer": "Liberty Mutual",
+      "line": "GL",
+      "sub_line": "Umbrella et excess",
+      "coverages": [],
+      "form": "LCU 21260 08 26",
+      "category": "exclusion",
+      "scope_literal": "genai",
+      "scope_potential": "genai",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "B",
+      "status": "déposé",
+      "summary": "Excludes all liability arising from generative AI in umbrella and excess policies.",
+      "source": "FilingFocus",
+      "url": "https://filingfocus.com/insurance-coverages/ai-exclusion"
+    },
+    {
+      "id": "AIX-022",
+      "insurer": "Allianz",
+      "line": "GL",
+      "sub_line": "Excess",
+      "coverages": [],
+      "form": "AGRL XS MXL 3001 07 26",
+      "category": "exclusion",
+      "scope_literal": "genai",
+      "scope_potential": "genai",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "B",
+      "status": "déposé",
+      "summary": "Excludes generative AI in excess cover and ignores payments by the underlying layer on excluded losses when counting erosion of underlying limits.",
+      "source": "FilingFocus",
+      "url": "https://filingfocus.com/insurance-coverages/ai-exclusion"
+    },
+    {
+      "id": "AIX-023",
+      "insurer": "State Farm",
+      "line": "GL",
+      "sub_line": "Produits / après livraison",
+      "coverages": [],
+      "form": "CMP-4358",
+      "category": "exclusion",
+      "scope_literal": "genai",
+      "scope_potential": "genai",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "B",
+      "status": "déposé",
+      "summary": "Excludes bodily injury or property damage arising from generative AI in products liability.",
+      "source": "FilingFocus",
+      "url": "https://filingfocus.com/insurance-coverages/ai-exclusion"
+    },
+    {
+      "id": "AIX-024",
+      "insurer": "AmTrust",
+      "line": "GL",
+      "sub_line": "Umbrella et excess",
+      "coverages": [],
+      "form": "CU990052 1025",
+      "category": "exclusion",
+      "scope_literal": "unspecified",
+      "scope_potential": "unspecified",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "B",
+      "status": "déposé",
+      "summary": "AI exclusion in umbrella cover; the title is not limited to generative AI.",
+      "source": "FilingFocus (mises à jour récentes)",
+      "url": "https://filingfocus.com/insurance-coverages/ai-exclusion"
+    },
+    {
+      "id": "AIX-025",
+      "insurer": "Vantage",
+      "line": "GL",
+      "sub_line": "Umbrella et excess",
+      "coverages": [],
+      "form": "WTX10028 0726",
+      "category": "exclusion",
+      "scope_literal": "genai",
+      "scope_potential": "genai",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "B",
+      "status": "déposé",
+      "summary": "Generative AI exclusion in umbrella cover.",
+      "source": "FilingFocus (mises à jour récentes)",
+      "url": "https://filingfocus.com/insurance-coverages/ai-exclusion"
+    },
+    {
+      "id": "AIX-026",
+      "insurer": "TruStage",
+      "line": "GL",
+      "sub_line": "Package commercial",
+      "coverages": [],
+      "form": "CUPOP 6134 01 26",
+      "category": "exclusion",
+      "scope_literal": "genai",
+      "scope_potential": "genai",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "B",
+      "status": "déposé",
+      "summary": "Generative AI exclusion in a commercial package policy.",
+      "source": "FilingFocus (mises à jour récentes)",
+      "url": "https://filingfocus.com/insurance-coverages/ai-exclusion"
+    },
+    {
+      "id": "AIX-027",
+      "insurer": "Accelerant",
+      "line": "GL",
+      "sub_line": "Package commercial",
+      "coverages": [],
+      "form": "CG 40 47 01 26 (adoption)",
+      "category": "exclusion",
+      "scope_literal": "genai",
+      "scope_potential": "all_ai",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "B",
+      "status": "déposé",
+      "summary": "Reuses the broad ISO form in a commercial package policy.",
+      "source": "FilingFocus (mises à jour récentes)",
+      "url": "https://filingfocus.com/insurance-coverages/ai-exclusion"
+    },
+    {
+      "id": "AIX-028",
+      "insurer": "Tokio Marine",
+      "line": "GL",
+      "sub_line": "Umbrella",
+      "coverages": [],
+      "form": "U 1 21 113",
+      "category": "exclusion",
+      "scope_literal": "genai",
+      "scope_potential": "genai",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "B",
+      "status": "approuvé (MI, 2026-06-03)",
+      "summary": "Insurer's own generative AI exclusion in umbrella cover.",
+      "source": "Risklytics, page Michigan (données SERFF au 16/09/2026)",
+      "url": "https://www.risklytics.ai/ai-exclusions/states/mi/"
+    },
+    {
+      "id": "AIX-029",
+      "insurer": "Utica National",
+      "line": "GL",
+      "sub_line": "Multirisque PME (BOP)",
+      "coverages": [],
+      "form": "8-E-4460",
+      "category": "exclusion",
+      "scope_literal": "genai",
+      "scope_potential": "genai",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "B",
+      "status": "approuvé (MI, 2026-03-18)",
+      "summary": "Insurer's own generative AI exclusion in a small-business policy.",
+      "source": "Risklytics, page Michigan (données SERFF au 16/09/2026)",
+      "url": "https://www.risklytics.ai/ai-exclusions/states/mi/"
+    },
+    {
+      "id": "AIX-030",
+      "insurer": "The Hartford",
+      "line": "GL",
+      "sub_line": "RC générale, umbrella, package",
+      "coverages": [],
+      "form": "non détaillé",
+      "category": "exclusion",
+      "scope_literal": "unspecified",
+      "scope_potential": "unspecified",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "B",
+      "status": "approuvé (MI, 2026-07-02)",
+      "summary": "Adopts the 2025 ISO rules but uses its own AI exclusions in general liability, umbrella and package cover.",
+      "source": "Risklytics (tracker et page Michigan)",
+      "url": "https://www.risklytics.ai/ai-exclusions/carriers/the-hartford/"
+    },
+    {
+      "id": "AIX-031",
+      "insurer": "Zurich",
+      "line": "GL",
+      "sub_line": "RC générale",
+      "coverages": [],
+      "form": "non détaillé",
+      "category": "exclusion",
+      "scope_literal": "unspecified",
+      "scope_potential": "unspecified",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "B",
+      "status": "contradictoire : report d'adoption ISO en MI (2025-11-03)",
+      "summary": "The tracker counts an AI exclusion in general liability, but the Michigan filing postpones adoption of the ISO package.",
+      "source": "Risklytics (tracker et page Michigan)",
+      "url": "https://www.risklytics.ai/ai-exclusions/carriers/zurich-north-america/"
+    },
+    {
+      "id": "AIX-032",
+      "insurer": "AIG",
+      "line": "GL",
+      "sub_line": "RC générale",
+      "coverages": [],
+      "form": "CG 40 47 01 26 (adoption, rapportée)",
+      "category": "exclusion",
+      "scope_literal": "genai",
+      "scope_potential": "all_ai",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "C",
+      "status": "déposé ; mise en œuvre non prévue à court terme",
+      "summary": "According to press reports, filed in Illinois: generative AI exclusions modelled on the ISO form; the insurer says it is keeping them in reserve.",
+      "source": "Beinsure ; PYMNTS (d'après le FT)",
+      "url": "https://beinsure.com/news/us-insurers-add-generative-ai-exclusions/"
+    },
+    {
+      "id": "AIX-033",
+      "insurer": "Chubb",
+      "line": "unspecified",
+      "sub_line": "non précisée",
+      "coverages": [],
+      "form": "",
+      "category": "conditional",
+      "scope_literal": "unspecified",
+      "scope_potential": "unspecified",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "C",
+      "status": "négocié avec des courtiers",
+      "summary": "According to press reports, covers some isolated AI incidents but excludes those hitting many customers at once, for example a model defect.",
+      "source": "Tom's Hardware ; The Outpost (d'après le FT)",
+      "url": "https://www.tomshardware.com/tech-industry/artificial-intelligence/insurers-move-to-limit-ai-liability-as-multi-billion-dollar-risks-emerge"
+    },
+    {
+      "id": "AIX-034",
+      "insurer": "Chubb",
+      "line": "GL",
+      "sub_line": "non précisée",
+      "coverages": [],
+      "form": "",
+      "category": "exclusion",
+      "scope_literal": "unspecified",
+      "scope_potential": "unspecified",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "D",
+      "status": "approuvé (rapporté)",
+      "summary": "Regulators reportedly approved Chubb's requests for AI exclusions; scope and forms unknown.",
+      "source": "The Information (payant), repris par Vorp Labs",
+      "url": "https://www.theinformation.com/articles/berkshire-hathaway-chubb-win-approval-drop-ai-insurance-coverage"
+    },
+    {
+      "id": "AIX-035",
+      "insurer": "Berkshire Hathaway",
+      "line": "GL",
+      "sub_line": "RC générale ; BOP",
+      "coverages": [],
+      "form": "",
+      "category": "exclusion",
+      "scope_literal": "unspecified",
+      "scope_potential": "unspecified",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "D",
+      "status": "approuvé (rapporté)",
+      "summary": "According to press reports, regulators approved AI exclusions in general liability and small-business package cover.",
+      "source": "The Information (payant) ; Risklytics",
+      "url": "https://www.risklytics.ai/ai-exclusions/carriers/berkshire-hathaway/"
+    },
+    {
+      "id": "AIX-036",
+      "insurer": "Travelers",
+      "line": "GL",
+      "sub_line": "RC générale",
+      "coverages": [],
+      "form": "",
+      "category": "not-adopted",
+      "scope_literal": "unspecified",
+      "scope_potential": "unspecified",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "D",
+      "status": "non adopté (rapporté)",
+      "summary": "According to press reports, approvals were obtained, then filed notices said the exclusions would not be applied.",
+      "source": "The Information (payant), repris par Vorp Labs",
+      "url": "https://vorplabs.com/ai-insurance-exclusions"
+    },
+    {
+      "id": "AIX-037",
+      "insurer": "Crum & Forster",
+      "line": "GL",
+      "sub_line": "Umbrella ; BOP",
+      "coverages": [],
+      "form": "non détaillé",
+      "category": "exclusion",
+      "scope_literal": "unspecified",
+      "scope_potential": "unspecified",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "B",
+      "status": "déposé",
+      "summary": "AI exclusions tracked in umbrella and small-business package cover.",
+      "source": "Risklytics (tracker)",
+      "url": "https://www.risklytics.ai/ai-exclusions/carriers/crum-and-forster/"
+    },
+    {
+      "id": "AIX-038",
+      "insurer": "AXA XL",
+      "line": "GL",
+      "sub_line": "Umbrella",
+      "coverages": [],
+      "form": "non détaillé",
+      "category": "exclusion",
+      "scope_literal": "unspecified",
+      "scope_potential": "unspecified",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "B",
+      "status": "déposé",
+      "summary": "AI exclusions tracked in umbrella cover.",
+      "source": "Risklytics (tracker)",
+      "url": "https://www.risklytics.ai/ai-exclusions/carriers/axa-xl/"
+    },
+    {
+      "id": "AIX-039",
+      "insurer": "Intact",
+      "line": "GL",
+      "sub_line": "Umbrella",
+      "coverages": [],
+      "form": "non détaillé",
+      "category": "exclusion",
+      "scope_literal": "genai",
+      "scope_potential": "all_ai",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "B",
+      "status": "rejeté (MI, 2026-01-06) ; déposé ailleurs",
+      "summary": "Umbrella filing rejected in Michigan; the insurer says it does not apply broad AI exclusions.",
+      "source": "Risklytics (tracker et page Michigan)",
+      "url": "https://www.risklytics.ai/ai-exclusions/carriers/intact-insurance-specialty-solutions/"
+    },
+    {
+      "id": "AIX-040",
+      "insurer": "Selective",
+      "line": "GL",
+      "sub_line": "RC générale ; umbrella ; BOP",
+      "coverages": [],
+      "form": "non détaillé",
+      "category": "exclusion",
+      "scope_literal": "unspecified",
+      "scope_potential": "unspecified",
+      "carvebacks": [],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ],
+      "evidence": "B",
+      "status": "contradictoire : non-adoption ISO en MI",
+      "summary": "AI exclusions tracked in eleven states, but the ISO package was not adopted in Michigan.",
+      "source": "Risklytics (tracker et page Michigan)",
+      "url": "https://www.risklytics.ai/ai-exclusions/carriers/selective-insurance-group/"
+    },
+    {
+      "id": "AIX-041",
+      "insurer": "QBE",
+      "line": "Cyber",
+      "sub_line": "Cyber",
+      "coverages": [],
+      "form": "",
+      "category": "sub-limit",
+      "scope_literal": "unspecified",
+      "scope_potential": "unspecified",
+      "carvebacks": [],
+      "triggers": [],
+      "evidence": "C",
+      "status": "proposé (rédaction rapportée)",
+      "summary": "On a cyber policy of up to 5 million dollars, losses from hijacked access to AI models would reportedly be capped at about 250,000 dollars.",
+      "source": "Life Insurance International (d'après le FT)",
+      "url": "https://finance.yahoo.com/sectors/technology/articles/insurers-move-cap-payouts-ai-101236791.html"
+    },
+    {
+      "id": "AIX-042",
+      "insurer": "Beazley",
+      "line": "Cyber",
+      "sub_line": "Cyber ; réglementaire",
+      "coverages": [],
+      "form": "",
+      "category": "sub-limit",
+      "scope_literal": "unspecified",
+      "scope_potential": "unspecified",
+      "carvebacks": [],
+      "triggers": [
+        6
+      ],
+      "evidence": "C",
+      "status": "en développement (non appliqué)",
+      "summary": "According to press reports, draft terms would limit cover for losses linked to regulatory breaches involving AI; not built into policies in force.",
+      "source": "Life Insurance International (d'après le FT)",
+      "url": "https://www.lifeinsuranceinternational.com/?p=73525"
+    },
+    {
+      "id": "AIX-044",
+      "insurer": "W. R. Berkley",
+      "line": "D&O",
+      "sub_line": "D&O, EPL, fiduciaire (police PC 51000)",
+      "coverages": [
+        "do",
+        "epl",
+        "fiduciary"
+      ],
+      "form": "PC 51381 00 (06-24)",
+      "category": "exclusion",
+      "scope_literal": "all_ai",
+      "scope_potential": "all_ai",
+      "carvebacks": [
+        "side_a"
+      ],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "evidence": "A",
+      "status": "enregistré (CT, 16/01/2025, MRTN-134295516) ; autres États non vérifiés",
+      "summary": "Same exclusion as the absolute form (any AI regardless of who uses it, AI statements, AI laws, regulator requests), except for losses covered under Side A of the D&O part (directors and officers not indemnified by the company).",
+      "source": "SERFF CT MRTN-134295516",
+      "url": "https://serff-sfa.naic.org/serff/sfa/home/CT"
+    },
+    {
+      "id": "AIX-045",
+      "insurer": "W. R. Berkley",
+      "line": "D&O",
+      "sub_line": "D&O, EPL, fiduciaire (police PC 51000)",
+      "coverages": [
+        "do",
+        "epl",
+        "fiduciary"
+      ],
+      "form": "PC 51382 00 (06-24)",
+      "category": "exclusion",
+      "scope_literal": "all_ai",
+      "scope_potential": "all_ai",
+      "carvebacks": [
+        "securities",
+        "securityholders"
+      ],
+      "triggers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "evidence": "A",
+      "status": "enregistré (CT, 16/01/2025, MRTN-134295516) ; autres États non vérifiés",
+      "summary": "Same exclusion as the absolute form, except for securities claims and claims by securityholders acting solely in that capacity.",
+      "source": "SERFF CT MRTN-134295516",
+      "url": "https://serff-sfa.naic.org/serff/sfa/home/CT"
+    }
+  ]
+}

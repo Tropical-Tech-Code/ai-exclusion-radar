@@ -189,6 +189,64 @@ def build_clause(corpus_row: Mapping[str, str], classification_row: Mapping[str,
     }
 
 
+# --- Cas de référence (taxonomie, section 7) ---------------------------------------
+# Valeurs attendues, aux codes anglais, des clauses retrouvées par id :
+#   AIX-001 = ISO CG 40 47          AIX-002 = ISO CG 40 48
+#   AIX-010 = Berkley PC 51380      AIX-044 = Berkley PC 51381
+#   AIX-045 = Berkley PC 51382      AIX-019 = Cincinnati ML 3019
+#   AIX-033 = Chubb (événements généralisés, niveau C)
+#   AIX-041 = QBE (détournement d'accès à des modèles, niveau C)
+# `triggers` vaut None quand le tableau dit « selon la source » (non testé).
+
+_GL_TRIGGERS = frozenset({1, 2, 3, 4, 7})
+_ALL_TRIGGERS = frozenset({1, 2, 3, 4, 5, 6, 7})
+_DNO_COVERAGES = frozenset({"do", "epl", "fiduciary"})
+
+REFERENCE_CASES: dict[str, dict[str, Any]] = {
+    "AIX-001": {"category": "exclusion", "scope_literal": "genai", "scope_potential": "all_ai",
+                "carvebacks": frozenset(), "triggers": _GL_TRIGGERS, "coverages": frozenset()},
+    "AIX-002": {"category": "exclusion", "scope_literal": "genai", "scope_potential": "all_ai",
+                "carvebacks": frozenset(), "triggers": _GL_TRIGGERS, "coverages": frozenset()},
+    "AIX-010": {"category": "exclusion", "scope_literal": "all_ai", "scope_potential": "all_ai",
+                "carvebacks": frozenset(), "triggers": _ALL_TRIGGERS, "coverages": _DNO_COVERAGES},
+    "AIX-044": {"category": "exclusion", "scope_literal": "all_ai", "scope_potential": "all_ai",
+                "carvebacks": frozenset({"side_a"}), "triggers": _ALL_TRIGGERS,
+                "coverages": _DNO_COVERAGES},
+    "AIX-045": {"category": "exclusion", "scope_literal": "all_ai", "scope_potential": "all_ai",
+                "carvebacks": frozenset({"securities", "securityholders"}),
+                "triggers": _ALL_TRIGGERS, "coverages": _DNO_COVERAGES},
+    "AIX-019": {"category": "exclusion", "scope_literal": "genai", "scope_potential": "all_ai",
+                "carvebacks": frozenset({"securityholders_conditional", "side_a"}),
+                "triggers": _ALL_TRIGGERS, "coverages": frozenset({"do"})},
+    "AIX-033": {"category": "conditional", "scope_literal": "unspecified",
+                "scope_potential": "unspecified", "carvebacks": frozenset(), "triggers": None,
+                "coverages": frozenset()},
+    "AIX-041": {"category": "sub-limit", "scope_literal": "unspecified",
+                "scope_potential": "unspecified", "carvebacks": frozenset(), "triggers": None,
+                "coverages": frozenset()},
+}
+
+
+def matches_reference(clause: Clause) -> bool:
+    """Vrai si la clause porte exactement les valeurs attendues de son cas de référence."""
+    attendu = REFERENCE_CASES[clause["id"]]
+    return (
+        clause["category"] == attendu["category"]
+        and clause["scope_literal"] == attendu["scope_literal"]
+        and clause["scope_potential"] == attendu["scope_potential"]
+        and set(clause["carvebacks"]) == attendu["carvebacks"]
+        and set(clause["coverages"]) == attendu["coverages"]
+        and (attendu["triggers"] is None or set(clause["triggers"]) == attendu["triggers"])
+    )
+
+
+def reference_consistency(clauses: Iterable[Clause]) -> tuple[int, int]:
+    """(nombre de cas de référence conformes, nombre de cas de référence), par id."""
+    par_id = {c["id"]: c for c in clauses}
+    conformes = sum(1 for id_ in REFERENCE_CASES if id_ in par_id and matches_reference(par_id[id_]))
+    return conformes, len(REFERENCE_CASES)
+
+
 # --- 7.2 : application de la portée ----------------------------------------------
 
 AI_TYPES = ("generative", "predictive", "agentic", "n/a")

@@ -43,6 +43,8 @@ GROUPES: dict[str, str] = {
     "Selective Insurance Group": "Selective",
     "QBE": "QBE",
     "Beazley": "Beazley",
+    # Spécimen (ni assureur, ni clause classée) : nécessaire pour la colonne `insurer` de site/corpus.csv
+    "Spécimen DAC Beachcroft (LMA Wordings Forum)": "DAC Beachcroft (LMA Wordings Forum)",
 }
 
 

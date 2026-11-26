@@ -159,7 +159,7 @@ Pour un profil P (avec son type d'IA) et une branche B :
 | *not triggered* | aucune clause ne vise P |
 
 4. Exceptions qui visent un profil : `titres`, `actionnaires` et `actionnaires_sous_condition` visent le profil « AI strategy told to investors ». `garantie_A` ne vise aucun profil (point de vue de l'entreprise) ; elle est signalée dans le détail de la clause. `autre` : décidé au cas par cas dans `docs/taxonomie.md`.
-5. Phrase affichée : « Of N: x would exclude it, y would cover it only partly, z would cap it, v would carve it back, w would not be triggered. » Les termes à zéro sont omis. Les clauses « may also apply » sont comptées à part, sur une ligne distincte : « + m more may also apply (ambiguous wording) ».
+5. Phrase affichée : « Of N: x would exclude it, y would cover it only partly, z would cap it, v would carve it back, w would not be triggered. » Les termes à zéro sont omis. Si aucun terme ne reste (aucune clause ne s'applique nettement), la phrase est : « Of N: no clause clearly applies. » (décision du 26/11/2026). Les clauses « may also apply » sont comptées à part, sur une ligne distincte : « + m more may also apply (ambiguous wording) ».
 6. Si la branche est **secondaire** pour P, la mention « Secondary exposure for this use » s'affiche au-dessus du constat.
 7. Mentions : « small sample » si N < 3 ; si N = 0 : « No AI clause found on this line in the corpus. » ; rappel permanent : les assureurs sans clause IA connue ne sont pas comptés.
 8. Liste des clauses retenues : assureur, formulaire, résultat, niveau de preuve.
