@@ -66,10 +66,12 @@ Pilote de portfolio « Radar des exclusions IA + simulateur de trou de couvertur
 - 26/11/2026 : option express (spécification v0.6) : classification par Claude Code en session, un passage, sans API ni clé ni stabilité ; sortie data/processed/classification.csv ; contrôles = schéma + cohérence avec les cas de référence (jamais présentée comme exactitude). Classification par API (3 passages, stabilité) en V2. Étape F supprimée.
 - 26/11/2026 : summary_en traduite par Claude Code, signalée « machine-translated ».
 - 26/11/2026 : test anti-fuite par liste blanche de colonnes et de clés + longueurs maximales (spécification, test 2) ; plus de liste noire.
+- 26/11/2026 : étape E faite. 42 clauses classées par Claude Code (modèle : Claude Sonnet 5.5, claude-sonnet-5-5, d'après le contexte de session ; /status à confirmer), un passage, le 26/11/2026. Taxonomie v0.5 : clauses non adoptées classées, statut issu des données prioritaire à l'affichage.
+- 26/11/2026 : AIX-033 (Chubb), branche « non précisée » : déclencheurs 1;2;3;4;7 conservés ; hors matrice et hors simulateur (spécification 6.1). AIX-041 : liste de déclencheurs vide. Test 9 accepte une liste vide.
 
 ## Avancement
 
-État au 26/11/2026 : spécification v0.6 (express) et taxonomie v0.4 en place ; environ 45 % du pilote. Reste à faire : E (classification), G (données du site), H (page), I (publication) ; environ 9 h.
+État au 26/11/2026 : spécification v0.6 (express) et taxonomie v0.5 en place ; étape E faite (data/processed/classification.csv, 42 clauses ; tests 9 et 10 dans tests/test_classification.py, 51 tests verts). Reste à faire : G (données du site), H (page), I (publication).
 Acquis au 16/11/2026 (environ 32 % du pilote à l'époque) :
 - Cadrage terminé (points 1 à 9) ; maquette v2 dans docs/maquette.html ; spécification dans docs/specification.md.
 - Dépôt privé ; corpus versionné : 44 lignes, 19 colonnes (summary_en vide), 10 vérifiées à la source (AIX-001, 002, 003, 010, 012, 013, 019, 043, 044, 045).
@@ -79,9 +81,8 @@ Acquis au 16/11/2026 (environ 32 % du pilote à l'époque) :
 
 ## Reprise
 
-1. Étape E : classification par Claude Code en session (un passage, spécification v0.6) vers data/processed/classification.csv ; summary_en traduite par Claude Code, signalée « machine-translated ».
-2. Étape G : build_site_data.py, table des groupes, test anti-fuite par liste blanche.
-3. Étape H : site/index.html ; étape I : publication et contrôle final.
+1. Prochaine étape : G (build_site_data.py, table des groupes, test anti-fuite par liste blanche) ; summary_en à traduire par Claude Code, signalée « machine-translated ».
+2. Étape H : site/index.html ; étape I : publication et contrôle final.
 (Étapes C et F supprimées ; étape D terminée : uv run pytest = 26 réussis, 1 ignoré au 26/11/2026.)
 
 ## Points ouverts

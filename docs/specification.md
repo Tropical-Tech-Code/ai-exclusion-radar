@@ -1,6 +1,6 @@
 # Spécification — ai-exclusion-radar
 
-Version 0.6 du 26/11/2026 (option express : classification par Claude Code, un passage, sans API). Ce document seul fait foi pour le développement (`METHODE.md`, section 3). Les critères de classement sont dans `docs/taxonomie.md` (v0.4) ; la maquette `docs/maquette.html` illustre la page. En cas d'écart, la spécification l'emporte sur la maquette, et la taxonomie sur la spécification pour tout ce qui touche au classement. Les décisions de cadrage sont dans `CLAUDE.md`.
+Version 0.6 du 26/11/2026 (option express : classification par Claude Code, un passage, sans API). Ce document seul fait foi pour le développement (`METHODE.md`, section 3). Les critères de classement sont dans `docs/taxonomie.md` (v0.5) ; la maquette `docs/maquette.html` illustre la page. En cas d'écart, la spécification l'emporte sur la maquette, et la taxonomie sur la spécification pour tout ce qui touche au classement. Les décisions de cadrage sont dans `CLAUDE.md`.
 
 ## 1. Vue d'ensemble
 

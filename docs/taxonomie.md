@@ -1,6 +1,6 @@
 # Taxonomie des clauses IA — ai-exclusion-radar
 
-Version 0.4 du 26/11/2026. Ce document fixe les critères de classement. Il est recopié dans la consigne du LLM (étape E) et publié avec la page. Depuis le 26/11/2026, le pilote ne comporte pas d'étiquetage humain : les classifications affichées sont celles du LLM, présentées comme non relues ; la vérification humaine est prévue en V2 (section 8). Les règles de calcul du simulateur sont détaillées dans `docs/specification.md` (v0.6, section 7).
+Version 0.5 du 26/11/2026. Ce document fixe les critères de classement. Il est recopié dans la consigne du LLM (étape E) et publié avec la page. Depuis le 26/11/2026, le pilote ne comporte pas d'étiquetage humain : les classifications affichées sont celles du LLM, présentées comme non relues ; la vérification humaine est prévue en V2 (section 8). Les règles de calcul du simulateur sont détaillées dans `docs/specification.md` (v0.6, section 7).
 
 ## 1. Ce qu'on classe
 
@@ -9,7 +9,8 @@ Une ligne du corpus = une clause, c'est-à-dire un formulaire ou une clause déc
 On ne classe pas :
 - les spécimens (`type_instrument` commençant par « spécimen ») ;
 - les clauses retirées (`statut_marche` contenant « retiré » pour la clause elle-même) ;
-- les clauses « non adoptées » : leur statut vient des données, pas du classement.
+
+Les clauses non adoptées sont classées ; leur statut, issu des données, l'emporte à l'affichage et les exclut du décompte du simulateur.
 
 Pour chaque clause, la classification remplit : **catégorie**, **portée littérale**, **portée potentielle**, **exceptions**, **déclencheurs**, **garanties** (clauses D&O seulement), plus une justification d'une phrase.
 
@@ -234,3 +235,4 @@ Le pilote publie des classifications faites par un LLM, sans relecture humaine. 
 | 17/11/2026 | Table de pertinence à trois niveaux, avec justifications (6.2) | validée, relecture externe à faire |
 | 17/11/2026 | EPL distincte de la D&O : champ « garanties » ; matrice à quatre colonnes, colonne « D&O / EPL » dans le simulateur | validée |
 | 26/11/2026 | Pas d'étiquetage humain dans le pilote ; classifications du LLM affichées comme non relues ; vérification humaine en V2 | validée |
+| 26/11/2026 | Clauses non adoptées classées ; statut issu des données prioritaire à l'affichage et exclu du décompte du simulateur | validée |
