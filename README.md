@@ -44,6 +44,6 @@ The first command rewrites `site/data.json` and `site/corpus.csv` from `data/pro
 
 Not legal or insurance advice. For information only.
 
-Archived at Software Heritage: TODO
+Archived at Software Heritage: swh:1:snp:ca80fd07330bbed174c39225901cbb2a21e72563
 
 © 2026 Tropical-Tech-Code

@@ -78,13 +78,15 @@ Pilote de portfolio « Radar des exclusions IA + simulateur de trou de couvertur
 - 01/12/2026 : traduction étendue à jurisdiction (table stricte), title (titre officiel anglais conservé) et source (noms propres conservés, mentions françaises traduites) ; date au format ISO vérifié (AAAA-MM-JJ, ou AAAA-MM / AAAA si connue seulement au mois ou à l'année) ; test : valeurs publiées en ASCII, avec cinq exceptions explicites (titres officiels à tiret « – »). Formule unique « may reach all AI » (matrice, Standard forms, légende). Numéro de test « 8bis » conservé.
 - 01/12/2026 : matrice et table de pertinence : les 4 colonnes tiennent sans défilement dès 800 px de large (largeurs minimales réduites, vérifiées par calcul dans le test 12 ; à confirmer dans un navigateur) ; mention du modèle reformulée « AI-classified by Claude Sonnet 5.5 (claude-sonnet-5-5), single pass, following a published rulebook; not reviewed by a human. » ; Method, Classification : une seule phrase sans redite. Spécification section 11 mise à jour.
 - 01/12/2026 : liens externes de la page validés : vorplabs.com (crédit Vorp Labs) et creativecommons.org (licence CC BY 4.0), par liste blanche explicite de domaines dans le test 12 ; lien du dépôt : TODO jusqu'à l'étape I.
+- 01/12/2026 : publication faite (étape I) : dépôt public, GitHub Pages, archive Software Heritage (identifiant swh:1:snp:ca80fd07330bbed174c39225901cbb2a21e72563, reporté dans le README).
 - 26/11/2026 : phrase du constat sans résultat net (spécification 7.4, point 5) : « Of N: no clause clearly applies. » ; la ligne « + m more may also apply (ambiguous wording) » est inchangée. À reporter dans la spécification (7.4) au commit de G2.
 - 26/11/2026 : choix de G1 validés : build_clause dans src/simulateur.py (conversion corpus + classification vers les codes anglais de data.json) ; line_finding écarte les clauses non adoptées et les organismes de normalisation ; « small sample » seulement pour N = 1 ou 2 ; Philadelphia Indemnity et Tokio Marine America fusionnés dans le groupe « Tokio Marine » (src/groupes.py).
 - 26/11/2026 : AIX-033 (Chubb), branche « non précisée » : déclencheurs 1;2;3;4;7 conservés ; hors matrice et hors simulateur (spécification 6.1). AIX-041 : liste de déclencheurs vide. Test 9 accepte une liste vide.
 
 ## Avancement
 
-État au 26/11/2026 : spécification v0.6 (express) et taxonomie v0.5 en place ; étape E faite (data/processed/classification.csv, 42 clauses ; tests 9 et 10 dans tests/test_classification.py, 51 tests verts). G1 faite : summary_en rempli pour les 44 lignes (machine-translated, niveaux C et D « reportedly »), src/groupes.py, src/simulateur.py, tests 4, 5, 6, 7 (96 tests verts, 1 ignoré). G2 écrite : src/build_site_data.py (build(), to_json(), rows_to_csv(), main()), REFERENCE_CASES dans src/simulateur.py, tests 2 et 8 dans tests/test_build_site_data.py (113 tests verts, 1 ignoré) ; site/ pas encore produit (script à lancer par moi). H écrite : clé « findings » dans data.json (spécification 9 et 12 mises à jour), site/index.html, test 12 (tests/test_index_html.py) ; 124 tests verts, 1 ignoré ; la page n'a pas encore été essayée dans un navigateur. Au 01/12/2026 : clé « matrix » ajoutée (calcul en Python), page sans `sort(`, modèle fixé ; relecture de la page appliquée (traductions anglaises, mise en page, <details>, note Side A), puis traductions de jurisdiction, title et source (01/12), 138 tests verts, 1 ignoré ; G2 et H non commitées. Reste à faire : relancer le script, essai de la page, I (publication).
+Pilote terminé et publié le 01/12/2026 (100 %). Étapes faites : cadrage, A, B, D, 0, E, G1, G2, H, I. Étapes C (étiquetage humain) et F (stabilité) reportées en V2.
+Historique : état au 26/11/2026 : spécification v0.6 (express) et taxonomie v0.5 en place ; étape E faite (data/processed/classification.csv, 42 clauses ; tests 9 et 10 dans tests/test_classification.py, 51 tests verts). G1 faite : summary_en rempli pour les 44 lignes (machine-translated, niveaux C et D « reportedly »), src/groupes.py, src/simulateur.py, tests 4, 5, 6, 7 (96 tests verts, 1 ignoré). G2 écrite : src/build_site_data.py (build(), to_json(), rows_to_csv(), main()), REFERENCE_CASES dans src/simulateur.py, tests 2 et 8 dans tests/test_build_site_data.py (113 tests verts, 1 ignoré) ; site/ pas encore produit (script à lancer par moi). H écrite : clé « findings » dans data.json (spécification 9 et 12 mises à jour), site/index.html, test 12 (tests/test_index_html.py) ; 124 tests verts, 1 ignoré ; la page n'a pas encore été essayée dans un navigateur. Au 01/12/2026 : clé « matrix » ajoutée (calcul en Python), page sans `sort(`, modèle fixé ; relecture de la page appliquée (traductions anglaises, mise en page, <details>, note Side A), puis traductions de jurisdiction, title et source (01/12), 138 tests verts, 1 ignoré ; G2 et H non commitées. (Le reste à faire de l'époque est fait : script relancé, page essayée, publication.)
 Acquis au 16/11/2026 (environ 32 % du pilote à l'époque) :
 - Cadrage terminé (points 1 à 9) ; maquette v2 dans docs/maquette.html ; spécification dans docs/specification.md.
 - Dépôt privé ; corpus versionné : 44 lignes, 19 colonnes (summary_en vide), 10 vérifiées à la source (AIX-001, 002, 003, 010, 012, 013, 019, 043, 044, 045).
@@ -94,15 +96,15 @@ Acquis au 16/11/2026 (environ 32 % du pilote à l'époque) :
 
 ## Reprise
 
-1. Relancer moi-même src/build_site_data.py (écrit site/data.json, désormais avec « matrix » et « findings », et site/corpus.csv), contrôler les comptages, essayer site/index.html dans un navigateur (servi par un serveur local, car la page lit data.json avec fetch), puis commits de G2 et H.
-2. Étape H : site/index.html ; étape I : publication et contrôle final.
-(Étapes C et F supprimées ; étape D terminée : uv run pytest = 26 réussis, 1 ignoré au 26/11/2026.)
+Rien en cours. Prochaines pistes : liste V2. Points de maintenance : alertes Dependabot (trier sans jamais les rejeter sans discussion, CADRE.md 7.5) ; pour toute modification des données, relancer uv run python src/build_site_data.py puis uv run pytest, et pousser (la page se redéploie seule).
 
 ## Points ouverts
 
 - Relecture humaine (courtier ou souscripteur) de la table de pertinence.
 - Clé API Anthropic, choix du modèle et coût : déplacés en V2 (coût estimé environ 2,40 $ avec Sonnet 5.5).
 - Test anti-fuite : liste noire supprimée, remplacée par liste blanche et longueurs maximales (spécification, test 2).
-- README : ligne « Archived at Software Heritage: TODO » à remplir après publication.
 - Avant le passage en public : relire les colonnes `texte_reformule` et `note` de data/processed/corpus.csv (notes de travail en français, couvertes par LICENSE-DATA.md) ; envisager de ne versionner que les colonnes publiables.
 - V2 : vérifier à la source AIX-021 et AIX-023 (reprise éventuelle de la définition ISO).
+- V2 : liens des formulaires ISO vers SERFF ou le registre Vorp Labs plutôt que vers des copies PDF de tiers.
+- V2 : épinglage des actions GitHub par SHA.
+- V2 : colonne Cyber de la table de pertinence rognée à l'impression.
