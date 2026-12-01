@@ -16,11 +16,12 @@ RACINE = Path(__file__).resolve().parent.parent
 INDEX = RACINE / "site" / "index.html"
 
 # Liste blanche explicite (décision du 01/12/2026) : seuls les domaines vorplabs.com (crédit) et
-# creativecommons.org (licence CC BY 4.0). Le lien du dépôt s'ajoutera à l'étape I.
-DOMAINES_PREVUS = {"vorplabs.com", "creativecommons.org"}
+# creativecommons.org (licence CC BY 4.0), github.com (lien du dépôt, étape I-1).
+DOMAINES_PREVUS = {"vorplabs.com", "creativecommons.org", "github.com"}
 LIENS_PREVUS = {
     "https://vorplabs.com/ai-insurance-exclusions",
     "https://creativecommons.org/licenses/by/4.0/",
+    "https://github.com/Tropical-Tech-Code/ai-exclusion-radar",
 }
 
 
@@ -91,7 +92,8 @@ def test_mentions_obligatoires(html):
                   "Vorp Labs", "CC BY 4.0", "following a published rulebook; ", "not reviewed by a human",
                   "machine-translated", "editorial judgment", "not a measure of accuracy"):
         assert texte in html, texte
-    assert "TODO" in html  # lien vers le dépôt ajouté à l'étape I
+    assert "TODO" not in html  # lien du dépôt en place
+    assert 'href="https://github.com/Tropical-Tech-Code/ai-exclusion-radar"' in html
     assert '"AI-classified by " + c.model + ", " + passes + ", following a published rulebook; "' in html
     assert "AI-classified (" not in html  # plus de parenthèse autour du modèle
     assert "Classified on " in html and " following the published rulebook. No human labelling, agreement rate or stability measure; " in html
