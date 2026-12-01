@@ -1,8 +1,7 @@
 """Règles du simulateur (spécification 7, taxonomie 5 et 6).
 
 Déterministe, sans réseau, sans écriture de fichier. Codes internes en anglais
-(spécification 9). Les tables ci-dessous sont publiées dans data.json et recopiées
-en JavaScript pour le calcul dans le navigateur.
+(spécification 9). Les tables ci-dessous sont publiées dans data.json ; la page ne calcule rien.
 """
 
 from __future__ import annotations
@@ -125,6 +124,7 @@ RELEVANCE: dict[str, dict[str, dict[str, str]]] = {
 OUT_OF_SCOPE_MESSAGE = "Outside this line's scope — not counted"
 SECONDARY_MESSAGE = "Secondary exposure for this use"
 NO_CLAUSE_MESSAGE = "No AI clause found on this line in the corpus."
+SIDE_A_NOTE = "Side A carve-back only (not relevant to the company)"
 DNO_EPL_COLUMN = "D&O / EPL"
 
 RESULT_PHRASES: dict[str, str] = {
@@ -392,7 +392,10 @@ def line_finding(profile_name: str, ai_type: str, line: str, clauses: Iterable[C
         for c in sorted(par_assureur[nom], key=lambda x: x["id"]):
             r = clause_result(profile_name, ai_type, c)
             if r is not None:
-                details.append({"id": c["id"], "form": c["form"], "result": r, "evidence": c["evidence"]})
+                # Règle 7.4.4 : garantie A seule = point de vue des assurés dirigeants, pas de l'entreprise.
+                note = SIDE_A_NOTE if list(c["carvebacks"]) == ["side_a"] else None
+                details.append({"id": c["id"], "form": c["form"], "result": r,
+                                "evidence": c["evidence"], "note": note})
         presents = {d["result"] for d in details}
         final = next((code for code in RESULT_ORDER if code in presents), "not_triggered")
         counts[final] += 1

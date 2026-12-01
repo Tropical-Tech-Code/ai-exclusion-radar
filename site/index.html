@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Exclusion Radar</title>
+<meta name="description" content="Which general liability, D&amp;O, E&amp;O and cyber clauses US insurers have filed to remove AI-related cover.">
+<style>
+:root{
+  --bg:#f7f6f2; --surface:#ffffff; --ink:#1d2330; --muted:#5d6472; --line:#dcd9d0;
+  --excl:#7a2e3a; --excl-ink:#ffffff;
+  --cond:#e3b04b; --cond-ink:#1d2330;
+  --cap:#2f5d86; --carve:#3d7a5c;
+  --na:#ebe9e3; --na-ink:#5d6472;
+  --accent:#1f5f5b;
+  /* Category chips (contrast of ink on background >= 4.5:1, checked): strongest to most discreet. */
+  --x-excl-bg:#f4d6da; --x-excl-ink:#4a0e19; --x-excl-bd:#7a2e3a;
+  --x-cond-bg:#f9e8c2; --x-cond-ink:#4a3200; --x-cond-bd:#b98a1e;
+  --x-cap-bg:transparent; --x-cap-ink:#1d4569; --x-cap-bd:#2f5d86;
+  --x-na-bg:#f1efe9; --x-na-ink:#5d6472; --x-na-bd:#dcd9d0;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171d; --surface:#1c2028; --ink:#e8e9ec; --muted:#a2a8b4; --line:#323846;
+    --excl:#a8404f; --excl-ink:#ffffff; --cond:#e0a94f; --cond-ink:#14171d; --cap:#8db8de; --carve:#6fbf94;
+    --na:#2a2f3a; --na-ink:#a2a8b4; --accent:#5fb3ac;
+    --x-excl-bg:#6b2432; --x-excl-ink:#ffe6e9; --x-excl-bd:#c4606e;
+    --x-cond-bg:#4d3b10; --x-cond-ink:#f6e3b0; --x-cond-bd:#a5822a;
+    --x-cap-bg:transparent; --x-cap-ink:#a9cdea; --x-cap-bd:#8db8de;
+    --x-na-bg:#262b35; --x-na-ink:#a2a8b4; --x-na-bd:#323846;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171d; --surface:#1c2028; --ink:#e8e9ec; --muted:#a2a8b4; --line:#323846;
+  --excl:#a8404f; --excl-ink:#ffffff; --cond:#e0a94f; --cond-ink:#14171d; --cap:#8db8de; --carve:#6fbf94;
+  --na:#2a2f3a; --na-ink:#a2a8b4; --accent:#5fb3ac;
+  --x-excl-bg:#6b2432; --x-excl-ink:#ffe6e9; --x-excl-bd:#c4606e;
+  --x-cond-bg:#4d3b10; --x-cond-ink:#f6e3b0; --x-cond-bd:#a5822a;
+  --x-cap-bg:transparent; --x-cap-ink:#a9cdea; --x-cap-bd:#8db8de;
+  --x-na-bg:#262b35; --x-na-ink:#a2a8b4; --x-na-bd:#323846;
+}
+*{box-sizing:border-box}
+/* break-word, not anywhere: a word is only broken if it cannot fit its box, and never shrinks a table column. */
+body{margin:0;background:var(--bg);color:var(--ink);overflow-wrap:break-word;hyphens:none;
+  font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header{padding:48px 0 24px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:0 0 12px;letter-spacing:-.01em}
+.sub{font-size:clamp(17px,2.4vw,20px);margin:0 0 10px;max-width:46em}
+.caveat{font-size:14px;color:var(--muted);font-style:italic;margin:0;max-width:52em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:28px 0 8px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font-size:28px;line-height:1.15}
+.kpi b.txt{font-size:19px;line-height:1.4;white-space:nowrap}  /* text value: fits its box, no broken word */
+.kpi span{font-size:14px;color:var(--muted)}
+nav.top{display:flex;flex-wrap:wrap;gap:6px 18px;padding:14px 0;font-size:14px;font-weight:600;border-bottom:1px solid var(--line)}
+nav.top a{text-decoration:none}
+nav.top a:hover,nav.top a:focus-visible{text-decoration:underline}
+section{padding:36px 0;border-top:1px solid var(--line)}
+section.fold{padding:0}
+details.fold>summary{cursor:pointer;list-style-position:inside;padding:22px 0;font-size:24px;font-weight:700;line-height:1.3}
+details.fold>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.fold[open]>summary{padding-bottom:6px}
+details.fold>.body{padding:0 0 36px}
+.evkey{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted);margin:0 0 12px}
+.evkey span{display:inline-flex;align-items:center;gap:4px}
+.evkey .ev{margin-left:0}
+h2{font-size:24px;margin:0 0 6px}
+h3{font-size:17px;margin:22px 0 8px}
+.lead{color:var(--muted);margin:0 0 18px;max-width:52em}
+.notice{font-size:13px;color:var(--muted);border-left:3px solid var(--accent);padding:4px 10px;margin:0 0 14px}
+.std{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.std div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px}
+.std b{display:block;font-size:14px}
+.std span{color:var(--muted);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;margin:0 0 12px;align-items:center}
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--muted);white-space:nowrap}
+/* Columns have a minimum width: nothing is squeezed until a word breaks; the frame scrolls instead. */
+/* Sizes: at 800 px of viewport the frame is 768 px wide; first column + 4 columns must fit in it. */
+#mx{min-width:640px}
+#mx th:first-child,#mx td:first-child{min-width:8.5em}
+th.c,td.c{text-align:center;min-width:128px}
+#relevance{min-width:690px}
+#relevance th:first-child,#relevance td:first-child{min-width:10.5em}
+#relevance td.cell{min-width:135px}
+.chip{display:inline-block;padding:3px 8px;border-radius:6px;font-size:12px;border:1.5px solid transparent;white-space:nowrap}
+.chip.excl{background:var(--x-excl-bg);color:var(--x-excl-ink);border-color:var(--x-excl-bd);border-width:2px;font-weight:800}
+.chip.cond{background:var(--x-cond-bg);color:var(--x-cond-ink);border-color:var(--x-cond-bd);font-weight:600}
+.chip.cap{background:var(--x-cap-bg);color:var(--x-cap-ink);border-color:var(--x-cap-bd);border-style:dashed;font-weight:600}
+.chip.na{background:var(--x-na-bg);color:var(--x-na-ink);border-color:var(--x-na-bd);font-weight:400;font-size:11px}
+/* Matrix cell: line 1 = chips, line 2 = scope, line 3 = small form and sub-line. */
+.cl{display:flex;flex-direction:column;align-items:center;gap:4px}
+.cl .top{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px}
+.scope{display:block;font-size:12px;font-weight:600;color:var(--ink)}
+.meta{display:block;font-size:11px;line-height:1.35;color:var(--muted)}
+.cl .ev{margin-left:0}
+.ev{display:inline-block;width:18px;height:18px;line-height:16px;border:1px solid var(--muted);border-radius:4px;
+  font-size:11px;font-weight:700;color:var(--ink);margin-left:4px;vertical-align:1px;background:var(--surface);text-align:center}
+.ev.D{background:repeating-linear-gradient(45deg,var(--surface) 0 3px,var(--line) 3px 6px)}
+.empty{color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.profiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:0 0 14px}
+.profiles button,.types button{font:inherit;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--surface);color:var(--ink);cursor:pointer}
+.profiles button b{display:block;font-size:15px}
+.profiles button span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.types{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px;font-size:14px}
+.types button{padding:6px 12px;font-size:14px}
+.profiles button[aria-pressed="true"],.types button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.lines{display:grid;gap:10px}
+.lrow{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.lrow.out{background:var(--na);color:var(--na-ink)}
+.lrow .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lrow .top b{font-size:15px}
+.lrow .top small{color:var(--muted);font-size:12px}
+.lrow.out .top small{color:var(--na-ink)}
+.sec{font-size:13px;font-weight:600;margin:4px 0 0}
+.stack{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--na);margin:8px 0}
+.stack i{display:block;height:100%}
+.lrow p{margin:0;font-size:14px}
+.lrow p+p{margin-top:4px}
+.lrow ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:var(--muted)}
+.lrow .why{font-size:12px;color:var(--muted);margin-top:6px}
+.lrow.out .why{color:var(--na-ink)}
+.limits li{margin:6px 0}
+.defs dt{font-weight:600;margin-top:8px}
+.defs dd{margin:0;color:var(--muted)}
+.cell small{display:block;color:var(--muted);font-size:12px}
+footer{padding:28px 0 48px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+footer p{margin:0 0 6px}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav class="top" aria-label="Sections"><a href="#matrix">Matrix</a> <a href="#simulator">Simulator</a> <a href="#method">Method</a></nav>
+
+<header>
+  <h1>What AI could your liability insurance stop covering?</h1>
+  <p class="sub">For a company using AI: which general liability, D&amp;O, E&amp;O and cyber clauses US insurers have filed to remove AI-related cover, and where they leave gaps.</p>
+  <p class="caveat">Most of these clauses were filed with US state regulators; some are known only from public reports. Each shows its evidence level. Whether one is attached to a given policy is not known. For information only: not legal or insurance advice.</p>
+  <div class="kpis" id="kpis"></div>
+  <p class="note" id="status" role="status">Loading data…</p>
+  <noscript><p class="note">This page needs JavaScript to display the data.</p></noscript>
+</header>
+
+<section class="fold">
+<details class="fold" id="standard">
+  <summary>Standard forms</summary>
+  <div class="body">
+  <p class="lead">Standard-setting bodies such as ISO (Verisk) and AAIS publish model endorsements that any insurer may adopt. They are templates, not insurers, so they sit outside the matrix below.</p>
+  <div class="std" id="std"></div>
+  </div>
+</details>
+</section>
+
+<section id="matrix">
+  <h2>Who excludes what, on which line</h2>
+  <p class="lead">Each cell shows the broadest AI clause found for that insurer and line. A dash means no clause was found in the corpus, not that AI is covered.</p>
+  <p class="notice" id="notice-matrix"></p>
+  <div class="legend" id="legend"></div>
+  <div class="evkey" id="evkey" aria-label="Evidence levels"></div>
+  <div class="scroll"><table id="mx"></table></div>
+  <p class="note">* Large-account D&amp;O and cyber are often placed outside the state filing system (non-admitted or London markets). An empty cell in these columns says very little.</p>
+  <p class="note" id="note-unspecified"></p>
+</section>
+
+<section id="simulator">
+  <h2>What would a given use of AI trigger?</h2>
+  <p class="lead">Pick how a company uses AI. For each line, the page counts the insurers in the corpus whose clause would apply. Insurers with no known AI clause are not counted, so read each result as “among insurers that have filed an AI clause”.</p>
+  <p class="notice" id="notice-sim"></p>
+  <div class="profiles" id="profiles" role="group" aria-label="AI use profiles"></div>
+  <div class="types" id="types" role="group" aria-label="Type of AI"></div>
+  <div class="lines" id="lines" aria-live="polite"></div>
+  <ul class="limits" id="sim-legend"></ul>
+</section>
+
+<section class="fold">
+<details class="fold" id="method">
+  <summary>Method and limits</summary>
+  <div class="body">
+  <ul class="limits" id="limits"></ul>
+  <h3>The triggers</h3>
+  <p class="lead">Each clause is mapped to the uses of AI it targets. A use of AI triggers a clause when they overlap.</p>
+  <dl class="defs" id="triggers"></dl>
+  <h3>Classification rules</h3>
+  <ul class="limits" id="rules"></ul>
+  <h3>Relevance of each line to each use</h3>
+  <p class="lead" id="relevance-lead"></p>
+  <div class="scroll"><table id="relevance"></table></div>
+  <h3>What this page does not show</h3>
+  <ul class="limits">
+    <li>How filings evolve over time, and which insurers adopted which form in which state.</li>
+    <li>Accumulation: one AI incident hitting several lines or many insureds at once.</li>
+    <li>“Silent AI”: policies that neither exclude nor grant AI cover.</li>
+    <li>Affirmative AI insurance products and London or European wordings.</li>
+  </ul>
+  </div>
+</details>
+</section>
+
+<footer>
+  <p>Not legal or insurance advice. · © 2026 Tropical-Tech-Code · <!-- TODO (step I): add the link to the repository here --> <a href="corpus.csv">Download the corpus (CSV)</a></p>
+  <p>Includes data from <a href="https://vorplabs.com/ai-insurance-exclusions" rel="noopener">Vorp Labs</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>). Corpus frozen on <span id="frozen"></span>.</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+// The page reads data.json only. The DOM is built with textContent; no data is ever parsed as markup.
+// Display labels are fixed here; every figure, date and constat comes from data.json.
+
+const LABEL = {
+  category: {"exclusion":"Exclusion","conditional":"Conditional","sub-limit":"Sub-limit","not-adopted":"Not adopted"},
+  chip: {"exclusion":"excl","conditional":"cond","sub-limit":"cap","not-adopted":"na"},
+  scope: {"genai":"GenAI","all_ai":"All AI","unspecified":"Scope unspecified"},
+  aiType: {"generative":"Generative AI","predictive":"Predictive AI","agentic":"Agentic AI","n/a":"not applicable to this use"},
+  result: {"exclude":"would exclude it","partly":"would cover it only partly","cap":"would cap it",
+           "carve_back":"would carve it back","may_apply":"may also apply"},
+  level: {"primary":"Primary","secondary":"Secondary","out-of-scope":"Out of scope"}
+};
+const BAR = [["exclude","var(--excl)"],["partly","var(--cond)"],["cap","var(--cap)"],["carve_back","var(--carve)"]];
+const STAR = new Set(["D&O","Cyber"]);
+// One definition of the evidence levels, used by the matrix key and by the method section.
+const EVIDENCE = [["A","form text read"],["B","filing metadata"],["C","press or law-firm report"],["D","single or paywalled report"]];
+
+const el = (tag, cls, txt) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (txt != null) e.textContent = txt;
+  return e;
+};
+const byId = id => document.getElementById(id);
+const star = line => STAR.has(line) ? " *" : "";
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+
+function classificationNotice(c) {
+  const passes = c.method.split(",")[0];
+  const review = c.human_reviewed ? "reviewed by a human" : "not reviewed by a human";
+  return "AI-classified by " + c.model + ", " + passes + ", following a published rulebook; " + review + ".";
+}
+
+function renderKpis(data) {
+  const lines = Object.keys(Object.values(data.relevance)[0]);
+  const c = data.classification;
+  const box = byId("kpis");
+  [
+    [data.meta.n_clauses, "clauses classified"],
+    [data.meta.n_insurers, "insurers, plus standard forms"],
+    [lines.length, "lines of business"],
+    ["AI-classified", c.method.split(",")[0] + ", " + (c.human_reviewed ? "human-reviewed" : "not human-reviewed")]
+  ].forEach(([value, label]) => {
+    const k = el("div", "kpi");
+    k.append(el("b", typeof value === "string" ? "txt" : null, String(value)), el("span", null, label));
+    box.append(k);
+  });
+}
+
+function renderStandard(data) {
+  const box = byId("std");
+  data.standard_forms.forEach(f => {
+    const d = el("div");
+    const title = el("b", null, f.form || "no form number");
+    title.append(el("span", "ev " + f.evidence, f.evidence));
+    d.append(title, el("span", null, f.sub_line + " · " + LABEL.scope[f.scope_literal] +
+      (f.wider_potential ? " · may reach all AI" : "")));
+    box.append(d);
+  });
+}
+
+function renderMatrix(data, lines) {
+  byId("notice-matrix").textContent = classificationNotice(data.classification);
+  const legend = byId("legend");
+  ["exclusion","conditional","sub-limit","not-adopted"].forEach(cat => {
+    legend.append(el("span", "chip " + LABEL.chip[cat], LABEL.category[cat]));
+  });
+  legend.append(el("span", null, "may reach all AI: the definition can reach more than generative AI"));
+  legend.append(el("span", null, "carve-backs: cover is restored in some cases"));
+  const key = byId("evkey");
+  key.append(el("span", null, "Evidence level:"));
+  EVIDENCE.forEach(([letter, text]) => {
+    const s = el("span"); s.append(el("span", "ev " + letter, letter), document.createTextNode(" " + text));
+    key.append(s);
+  });
+
+  const mx = byId("mx"), head = el("thead"), hr = el("tr");
+  hr.append(el("th", null, "Insurer"));
+  lines.forEach(l => hr.append(el("th", "c", l + star(l))));
+  head.append(hr); mx.append(head);
+
+  // Cells are chosen in Python (specification 6.3) and published in data.matrix: no rule here.
+  const body = el("tbody");
+  data.matrix.forEach(row => {
+    const tr = el("tr"); tr.append(el("td", null, row.insurer));
+    lines.forEach(line => {
+      const td = el("td", "c");
+      const w = row.cells[line];
+      if (!w) {
+        td.append(el("span", "empty", "—"));
+      } else {
+        // Three lines: [category][evidence] / scope / small "form · sub-line".
+        const cl = el("div", "cl"), top = el("div", "top");
+        top.append(el("span", "chip " + LABEL.chip[w.category], LABEL.category[w.category]));
+        const e = el("span", "ev " + w.evidence, w.evidence); e.title = "Evidence level " + w.evidence;
+        top.append(e);
+        cl.append(top);
+        if (w.category !== "not-adopted") {
+          cl.append(el("span", "scope", LABEL.scope[w.scope_literal] + (w.wider_potential ? " (may reach all AI)" : "") +
+            (w.has_carvebacks ? " · carve-backs" : "")));
+        }
+        cl.append(el("span", "meta", (w.form || "no form number") + (w.more > 0 ? " (+" + w.more + ")" : "") + " · " + w.sub_line));
+        td.append(cl);
+      }
+      tr.append(td);
+    });
+    body.append(tr);
+  });
+  mx.append(body);
+  const n = data.meta.n_unspecified_line;
+  if (n > 0) {
+    byId("note-unspecified").textContent = plural(n, "classified clause") +
+      " with no specified line of business " + (n === 1 ? "is" : "are") + " not shown in the matrix.";
+  }
+}
+
+function renderSimulator(data, lines) {
+  byId("notice-sim").textContent = classificationNotice(data.classification);
+  const pb = byId("profiles"), tb = byId("types"), box = byId("lines");
+  const state = {p: 0, t: data.profiles[0].ai_type_default};
+  const profileButtons = data.profiles.map((p, k) => {
+    const b = el("button"); b.type = "button"; b.setAttribute("aria-pressed", "false");
+    b.append(el("b", null, p.name), el("span", null, p.triggers.map(t => data.triggers[String(t)].label).join(" · ")));
+    b.addEventListener("click", () => { state.p = k; state.t = p.ai_type_default; draw(); });
+    pb.append(b);
+    return b;
+  });
+
+  function drawTypes(profile) {
+    tb.replaceChildren();
+    tb.append(el("span", null, "Type of AI:"));
+    if (profile.ai_types.length > 1) {
+      profile.ai_types.forEach(t => {
+        const b = el("button", null, LABEL.aiType[t]); b.type = "button";
+        b.setAttribute("aria-pressed", String(t === state.t));
+        b.addEventListener("click", () => { state.t = t; draw(); });
+        tb.append(b);
+      });
+    } else {
+      tb.append(el("span", null, LABEL.aiType[state.t]));
+    }
+  }
+
+  function drawLine(line, f, rel) {
+    const row = el("div", "lrow" + (f.out_of_scope ? " out" : ""));
+    const top = el("div", "top");
+    top.append(el("b", null, f.column + star(line)));
+    if (f.out_of_scope) {
+      top.append(el("small", null, LABEL.level[f.relevance]));
+      row.append(top, el("p", null, f.outside_scope_message));
+    } else {
+      top.append(el("small", null, plural(f.n, "insurer") + " with a known AI clause" + (f.small_sample ? " · small sample" : "")));
+      row.append(top);
+      if (f.secondary_message) row.append(el("p", "sec", f.secondary_message));
+      if (f.n > 0) {
+        const st = el("div", "stack");
+        BAR.forEach(([k, color]) => {
+          if (f.counts[k]) { const i = el("i"); i.style.width = (100 * f.counts[k] / f.n) + "%"; i.style.background = color; st.append(i); }
+        });
+        row.append(st);
+      }
+      if (f.sentence) row.append(el("p", null, f.sentence));
+      if (f.may_also_apply_sentence) row.append(el("p", null, f.may_also_apply_sentence));
+      if (f.empty_message) row.append(el("p", null, f.empty_message));
+      if (f.kept_clauses.length) {
+        const ul = el("ul");
+        f.kept_clauses.forEach(k => ul.append(el("li", null,
+          k.insurer + " · " + (k.form || "no form number") + " · " + LABEL.result[k.result] + " · evidence " + k.evidence +
+          (k.note ? " · " + k.note : ""))));
+        row.append(ul);
+      }
+    }
+    row.append(el("p", "why", LABEL.level[f.relevance] + " line for this use: " + rel.why));
+    return row;
+  }
+
+  function draw() {
+    const profile = data.profiles[state.p];
+    profileButtons.forEach((b, j) => b.setAttribute("aria-pressed", String(j === state.p)));
+    drawTypes(profile);
+    box.replaceChildren();
+    lines.forEach(line => {
+      box.append(drawLine(line, data.findings[profile.name][state.t][line], data.relevance[profile.name][line]));
+    });
+  }
+
+  [
+    "A greyed line is counted neither as zero nor as an exclusion: it is outside the scope of that use.",
+    "“Would not be triggered” means that no known clause targets this use, not that the use is covered.",
+    "The relevance of each line is an editorial judgment, published with its justification in the method section."
+  ].forEach(t => byId("sim-legend").append(el("li", null, t)));
+  draw();
+}
+
+function renderMethod(data, lines) {
+  const c = data.classification, m = data.meta, box = byId("limits");
+  const items = [
+    ["Sources", "public state filings (SERFF), published forms, law-firm and trade-press reports. Each clause carries a source, a URL and an evidence level: " +
+      EVIDENCE.map(([letter, text]) => letter + " " + text).join(", ") + ". Press-based clauses are reported as such."],
+    ["Classification", "Classified on " + c.classified_on + " in a " + c.method.split(",")[0] + " by " + c.model.split(" (")[0] +
+      " following the published rulebook. No human labelling, agreement rate or stability measure; human verification is planned for a later version."],
+    ["Consistency check", c.reference_cases_consistent + " reference cases of the rulebook carry the expected values. This checks consistency with the published rulebook only. It is not a measure of accuracy: these cases are given to the assistant as examples."],
+    ["Summaries", "Clause summaries are machine-translated from French working notes."],
+    ["Ambiguous wording", plural(m.n_ambiguous_scope, "classified clause") + " can reach more than their literal scope. The simulator applies the literal scope and counts the others separately as “may also apply”."],
+    ["Not representative", "Mostly US admitted-market filings; clauses known from press reports may concern other markets. A count of clauses is not a market share."],
+    ["Wording", "Standard forms are summarised, never reproduced. Corpus frozen on " + m.corpus_frozen_on + ". Includes data from Vorp Labs (CC BY 4.0)."]
+  ];
+  items.forEach(([k, v]) => { const li = el("li"); li.append(el("b", null, k + ": "), document.createTextNode(v)); box.append(li); });
+
+  const dl = byId("triggers");
+  Object.keys(data.triggers).forEach(k => {  // integer-like keys: JavaScript lists them in ascending order
+    dl.append(el("dt", null, data.triggers[k].label), el("dd", null, data.triggers[k].definition));
+  });
+
+  const rules = byId("rules");
+  [
+    ["R1", "An exclusion that restores cover in some cases stays an exclusion; the restored cases are recorded as carve-backs. As a result the “conditional” category is rarely used. This is a classification convention, not a finding about the market."],
+    ["R2", "Each clause has a literal scope and a potential scope. When they differ, the wording is ambiguous: the page shows it, the simulator applies the literal scope, and clauses that only the broader reading would trigger are counted apart."],
+    ["R3", "A clause that lists the uses it targets ticks only those uses. A generic clause ticks the uses that depend on its line: in general liability, content, chatbot, product, automated-decision and third-party-detection uses; in D&O, E&O and cyber, all of them."]
+  ].forEach(([k, v]) => { const li = el("li"); li.append(el("b", null, k + ": "), document.createTextNode(v)); rules.append(li); });
+
+  byId("relevance-lead").textContent = "This table is an editorial judgment, published with its justifications. It has not been reviewed by a broker or an underwriter.";
+  const table = byId("relevance"), head = el("thead"), hr = el("tr");
+  hr.append(el("th", null, "Use of AI"));
+  lines.forEach(l => hr.append(el("th", null, l + star(l))));
+  head.append(hr); table.append(head);
+  const body = el("tbody");
+  data.profiles.forEach(p => {
+    const tr = el("tr"); tr.append(el("td", null, p.name));
+    lines.forEach(l => {
+      const cell = data.relevance[p.name][l], td = el("td", "cell");
+      td.append(document.createTextNode(LABEL.level[cell.level]), el("small", null, cell.why));
+      tr.append(td);
+    });
+    body.append(tr);
+  });
+  table.append(body);
+  byId("frozen").textContent = m.corpus_frozen_on;
+}
+
+// A link to a section that is folded (details) opens it first.
+function openTarget() {
+  const t = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+  if (t && t.tagName === "DETAILS") t.open = true;
+}
+window.addEventListener("hashchange", openTarget);
+document.querySelectorAll("nav.top a").forEach(a => a.addEventListener("click", () => {
+  const t = document.getElementById(a.getAttribute("href").slice(1));
+  if (t && t.tagName === "DETAILS") t.open = true;
+}));
+
+fetch("data.json")
+  .then(r => { if (!r.ok) throw new Error("status " + r.status); return r.json(); })
+  .then(data => {
+    const lines = Object.keys(Object.values(data.relevance)[0]);
+    renderKpis(data); renderStandard(data); renderMatrix(data, lines);
+    renderSimulator(data, lines); renderMethod(data, lines);
+    byId("status").remove();
+    openTarget();
+  })
+  .catch(() => {
+    byId("status").textContent = "Could not load data.json. If you opened this file directly from disk, serve the folder with a local web server.";
+  });
+</script>
+</body>
+</html>

@@ -252,6 +252,16 @@ def test_garantie_a_ne_vise_aucun_profil():
     assert r == "exclude"
 
 
+def test_note_garantie_a_seule_dans_la_liste_des_clauses_retenues():
+    # Règle 7.4.4 : la note n'apparaît que si la garantie A est la seule exception.
+    clauses = [clause(id_="X-1", insurer="A", carvebacks=["side_a"], triggers=(5,)),
+               clause(id_="X-2", insurer="B", carvebacks=["side_a", "securities"], triggers=(5,)),
+               clause(id_="X-3", insurer="C", triggers=(5,))]
+    f = sim.line_finding(sim.INVESTORS, "n/a", "D&O", clauses)
+    notes = {c["id"]: c["note"] for a in f["insurers"] for c in a["clauses"]}
+    assert notes == {"X-1": "Side A carve-back only (not relevant to the company)", "X-2": None, "X-3": None}
+
+
 def test_type_d_ia_non_propose():
     with pytest.raises(ValueError):
         sim.line_finding(sim.CHATBOT, "predictive", "GL", [])

@@ -8,6 +8,7 @@ sans importer celles de build_site_data.py, pour que le test contrôle le module
 import csv
 import io
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -24,7 +25,11 @@ COLONNES_SECTION_10 = [
     "evidence_level", "verification_status", "category", "scope_literal", "scope_potential",
     "carvebacks", "triggers",
 ]
-CLES_RACINE = ["meta", "classification", "triggers", "profiles", "relevance", "standard_forms", "clauses"]
+CLES_RACINE = ["meta", "classification", "triggers", "profiles", "relevance", "standard_forms",
+               "clauses", "matrix", "findings"]
+CLES_LIGNE_MATRICE = ["insurer", "cells"]
+CLES_CASE_MATRICE = ["id", "category", "evidence", "scope_literal", "wider_potential",
+                     "has_carvebacks", "form", "sub_line", "more"]
 CLES_META = ["corpus_frozen_on", "generated_on", "n_clauses", "n_insurers", "n_unspecified_line",
              "n_ambiguous_scope"]
 CLES_CLASSIFICATION = ["method", "model", "classified_on", "human_reviewed", "reference_cases_consistent"]
@@ -32,8 +37,14 @@ CLES_CLAUSE = ["id", "insurer", "line", "sub_line", "coverages", "form", "catego
                "scope_potential", "carvebacks", "triggers", "evidence", "status", "summary", "source",
                "url"]
 CLES_FORMULAIRE_STANDARD = ["id", "form", "line", "sub_line", "scope_literal", "scope_potential",
-                            "status", "evidence"]
+                            "wider_potential", "status", "evidence"]
 CLES_PROFIL = ["name", "triggers", "ai_type_default", "ai_types"]
+CLES_CONSTAT = ["column", "relevance", "out_of_scope", "secondary", "small_sample", "n", "counts",
+                "sentence", "may_also_apply_sentence", "outside_scope_message", "secondary_message",
+                "empty_message", "kept_clauses"]
+CLES_CLAUSE_RETENUE = ["insurer", "id", "form", "result", "evidence", "note"]
+CLES_DECOMPTES = ["exclude", "partly", "cap", "carve_back", "may_apply", "not_triggered"]
+RESULTATS_DE_CLAUSE = {"exclude", "partly", "cap", "carve_back", "may_apply"}
 
 # Codes anglais de la section 9.
 CATEGORIES = {"exclusion", "conditional", "sub-limit", "not-adopted"}
@@ -105,6 +116,11 @@ def test_cles_de_data_exactement_la_section_9_a_chaque_niveau(data):
         assert list(clause) == CLES_CLAUSE
     for formulaire in data["standard_forms"]:
         assert list(formulaire) == CLES_FORMULAIRE_STANDARD
+    for ligne in data["matrix"]:
+        assert list(ligne) == CLES_LIGNE_MATRICE
+        assert list(ligne["cells"]) == ["GL", "D&O", "E&O", "Cyber"]
+        for case in ligne["cells"].values():
+            assert case is None or list(case) == CLES_CASE_MATRICE
     for profil in data["profiles"]:
         assert list(profil) == CLES_PROFIL
     for lignes_pertinence in data["relevance"].values():
@@ -112,6 +128,14 @@ def test_cles_de_data_exactement_la_section_9_a_chaque_niveau(data):
             assert list(cellule) == ["level", "why"]
     for declencheur in data["triggers"].values():
         assert list(declencheur) == ["label", "definition"]
+    for types in data["findings"].values():
+        for branches in types.values():
+            for constat in branches.values():
+                assert list(constat) == CLES_CONSTAT
+                for retenue in constat["kept_clauses"]:
+                    assert list(retenue) == CLES_CLAUSE_RETENUE
+                if constat["counts"] is not None:
+                    assert list(constat["counts"]) == CLES_DECOMPTES
 
 
 def test_aucune_valeur_de_texte_reformule_ni_de_note(corpus, data, lignes):
@@ -192,6 +216,70 @@ def test_profils_et_pertinence_viennent_des_tables_du_simulateur(data):
     assert data["triggers"] == {str(n): t for n, t in sim.TRIGGERS.items()}
 
 
+def test_findings_un_constat_par_profil_type_et_branche(data):
+    assert list(data["findings"]) == [p["name"] for p in sim.PROFILES]
+    total = 0
+    for profil in sim.PROFILES:
+        attendus = profil["ai_types"] or [profil["ai_type_default"]]
+        types = data["findings"][profil["name"]]
+        assert list(types) == attendus
+        for branches in types.values():
+            assert list(branches) == ["GL", "D&O", "E&O", "Cyber"]
+            total += len(branches)
+    assert total == 40  # 10 couples (profil, type d'IA) x 4 branches
+
+
+def test_findings_types_et_codes(data):
+    for types in data["findings"].values():
+        for branches in types.values():
+            for ligne, c in branches.items():
+                assert c["relevance"] in NIVEAUX
+                assert type(c["out_of_scope"]) is bool and type(c["secondary"]) is bool
+                assert type(c["small_sample"]) is bool
+                assert c["out_of_scope"] == (c["relevance"] == "out-of-scope")
+                assert c["secondary"] == (c["relevance"] == "secondary")
+                assert isinstance(c["column"], str) and c["column"].startswith(ligne)
+                assert isinstance(c["kept_clauses"], list)
+                if c["out_of_scope"]:
+                    assert c["n"] is None and c["counts"] is None and c["sentence"] is None
+                    assert c["outside_scope_message"] == "Outside this line's scope — not counted"
+                    assert c["kept_clauses"] == []
+                else:
+                    assert type(c["n"]) is int and c["n"] >= 0
+                    assert all(type(v) is int for v in c["counts"].values())
+                    assert sum(c["counts"].values()) == c["n"]
+                    assert c["outside_scope_message"] is None
+                for retenue in c["kept_clauses"]:
+                    assert retenue["result"] in RESULTATS_DE_CLAUSE
+                    assert retenue["evidence"] in {"A", "B", "C", "D"}
+
+
+def test_findings_identiques_a_line_finding(data):
+    for profil in sim.PROFILES:
+        for type_ia in (profil["ai_types"] or [profil["ai_type_default"]]):
+            for ligne in sim.LINES:
+                attendu = sim.line_finding(profil["name"], type_ia, ligne, data["clauses"])
+                publie = data["findings"][profil["name"]][type_ia][ligne]
+                assert publie["n"] == attendu["n"]
+                assert publie["counts"] == attendu["counts"]
+                assert publie["sentence"] == attendu["sentence"]
+                assert publie["may_also_apply_sentence"] == attendu["may_also_apply_sentence"]
+                assert publie["small_sample"] == attendu["small_sample"]
+                assert publie["column"] == attendu["column"]
+                assert len(publie["kept_clauses"]) == sum(len(a["clauses"]) for a in attendu["insurers"])
+
+
+def test_findings_constats_de_reference(data):
+    investisseurs = data["findings"]["AI strategy told to investors"]["n/a"]
+    assert investisseurs["D&O"]["sentence"] == "Of 2: 1 would exclude it, 1 would cover it only partly."
+    assert investisseurs["GL"]["out_of_scope"] is True
+    emploi = data["findings"]["Automated hiring or credit decisions"]["predictive"]
+    assert emploi["D&O"]["column"] == "D&O / EPL"
+    assert emploi["D&O"]["sentence"] == "Of 1: 1 would exclude it."
+    assert emploi["GL"]["secondary_message"] == "Secondary exposure for this use"
+    assert emploi["GL"]["may_also_apply_sentence"] == "+ 12 more may also apply (ambiguous wording)"
+
+
 def test_cas_de_reference_8_sur_8(data):
     assert data["classification"]["reference_cases_consistent"] == "8/8"
 
@@ -217,6 +305,30 @@ def test_decomptes_coherents(data, classification):
     assert not {c["insurer"] for c in data["clauses"]} & set(bsd.groupes.STANDARD_BODIES)
 
 
+def test_matrice_calculee_en_python_selon_6_3(data):
+    par_id = {c["id"]: c for c in data["clauses"]}
+    noms = [ligne["insurer"] for ligne in data["matrix"]]
+    assert noms == sorted(noms, key=str.casefold) and len(noms) == len(set(noms))
+    # Chaque case = widest_clause des clauses de l'assureur sur la branche ; « more » = les autres.
+    vues = 0
+    for ligne in data["matrix"]:
+        for branche, case in ligne["cells"].items():
+            liste = [c for c in data["clauses"] if c["insurer"] == ligne["insurer"] and c["line"] == branche]
+            if not liste:
+                assert case is None
+                continue
+            vues += len(liste)
+            retenue = sim.widest_clause(liste)
+            assert case["id"] == retenue["id"]
+            assert case["more"] == len(liste) - 1
+            assert case["category"] == retenue["category"]
+            assert case["wider_potential"] == (retenue["scope_potential"] != retenue["scope_literal"])
+            assert case["has_carvebacks"] == bool(retenue["carvebacks"])
+    # Toutes les clauses de la matrice à branche précisée sont représentées (aucune perdue).
+    assert vues == sum(1 for c in data["clauses"] if c["line"] in sim.LINES)
+    assert par_id["AIX-036"]["category"] == "not-adopted"
+
+
 def test_non_adoptee_dans_la_matrice_avec_son_statut(data):
     par_id = {c["id"]: c for c in data["clauses"]}
     assert par_id["AIX-036"]["category"] == "not-adopted"
@@ -227,7 +339,7 @@ def test_non_adoptee_dans_la_matrice_avec_son_statut(data):
 def test_44_lignes_dont_specimen_et_retiree(corpus, lignes):
     assert len(lignes) == len(corpus) == 44
     par_id = {ligne["id"]: ligne for ligne in lignes}
-    assert par_id["AIX-043"]["instrument_type"].startswith("spécimen")
+    assert par_id["AIX-043"]["instrument_type"].startswith("specimen")
     assert par_id["AIX-043"]["category"] == ""  # non classé
     assert par_id["AIX-018"]["category"] == ""  # retiré, non classé
     assert par_id["AIX-010"]["category"] == "exclusion"
@@ -237,6 +349,107 @@ def test_44_lignes_dont_specimen_et_retiree(corpus, lignes):
 def test_summary_en_non_vide_pour_les_44_lignes(corpus, lignes):
     assert all(ligne["summary_en"].strip() for ligne in corpus)
     assert all(ligne["summary"].strip() for ligne in lignes)
+
+
+# --- Anglais partout : tables de traduction ----------------------------------------
+
+CHAMPS_TRADUITS = {  # colonne publique <- (colonne du corpus, table)
+    "sub_line": ("sous_branche", bsd.SUB_LINES),
+    "instrument_type": ("type_instrument", bsd.INSTRUMENT_TYPES),
+    "market_status": ("statut_marche", bsd.MARKET_STATUSES),
+    "date_type": ("type_date", bsd.DATE_TYPES),
+    "verification_status": ("statut_verif", bsd.VERIFICATION_STATUSES),
+    "jurisdiction": ("juridiction", bsd.JURISDICTIONS),
+    "title": ("intitule", bsd.TITLES),
+    "source": ("source", bsd.SOURCES),
+}
+
+# Exceptions explicites à l'ASCII : titres officiels anglais de formulaires, publiés tels quels
+# (ils contiennent un tiret demi-cadratin « – »). Aucune autre valeur non ASCII n'est admise.
+EXCEPTIONS_ASCII = {
+    "Exclusion – Artificial Intelligence",
+    "Exclusion – Generative Artificial Intelligence",
+    "Exclusion – Generative Artificial Intelligence (Coverage B Only)",
+    "Exclusion – Generative Artificial Intelligence (Coverage I Only)",
+    "Generative Artificial Intelligence – Exclusion",
+}
+
+
+def test_chaque_valeur_du_corpus_est_une_cle_de_sa_table(corpus):
+    for colonne, (source, table) in CHAMPS_TRADUITS.items():
+        manquantes = {ligne[source] for ligne in corpus} - set(table)
+        assert not manquantes, (colonne, sorted(manquantes))
+
+
+def test_aucune_entree_de_table_inutilisee(corpus):
+    for colonne, (source, table) in CHAMPS_TRADUITS.items():
+        assert set(table) <= {ligne[source] for ligne in corpus}, colonne
+
+
+def test_valeurs_publiees_traduites_et_sans_accent(lignes, data):
+    for colonne, (source, table) in CHAMPS_TRADUITS.items():
+        publiees = {ligne[colonne] for ligne in lignes}
+        assert publiees <= set(table.values()), colonne
+        non_ascii = {v for v in publiees if not v.isascii()}
+        assert non_ascii <= EXCEPTIONS_ASCII, (colonne, sorted(non_ascii - EXCEPTIONS_ASCII))
+        if colonne != "title":
+            assert not non_ascii, colonne
+    assert {v for v in bsd.TITLES.values() if not v.isascii()} == EXCEPTIONS_ASCII  # aucune exception inutile
+    for clause in data["clauses"]:
+        assert clause["source"] in bsd.SOURCES.values() and clause["source"].isascii()
+    for clause in data["clauses"]:
+        assert clause["sub_line"] in bsd.SUB_LINES.values()
+        assert clause["status"] in bsd.MARKET_STATUSES.values()
+    for formulaire in data["standard_forms"]:
+        assert formulaire["sub_line"] in bsd.SUB_LINES.values()
+        assert formulaire["status"] in bsd.MARKET_STATUSES.values()
+
+
+def test_dates_au_format_iso(corpus, lignes):
+    for ligne in lignes:
+        assert re.fullmatch(r"(\d{4}(-\d{2}(-\d{2})?)?)?", ligne["date"]), ligne["id"]
+    assert {ligne["id"]: ligne["date"] for ligne in lignes} == {ligne["id"]: ligne["date"] for ligne in corpus}
+    with pytest.raises(ValueError):
+        bsd.check_date("17/11/2026")
+
+
+def test_valeur_sans_traduction_refusee():
+    with pytest.raises(ValueError):
+        bsd._translate("sub_line", "valeur inconnue")
+    with pytest.raises(ValueError):
+        bsd.translate_form("formulaire à confirmer")
+
+
+def test_numeros_de_formulaire_traduits(corpus, lignes, data):
+    for source, publie in zip(sorted(corpus, key=lambda r: r["id"]), sorted(lignes, key=lambda r: r["id"])):
+        assert publie["form_number"] == bsd.translate_form(source["numero_formulaire"])
+        assert publie["form_number"].isascii()
+        for mention in ("non détaillé", "non communiqué", "adoption", "rapport"):
+            assert mention not in publie["form_number"]
+    par_id = {ligne["id"]: ligne["form_number"] for ligne in lignes}
+    assert par_id["AIX-016"].endswith("(reported)")
+    assert par_id["AIX-027"].endswith("(adopted)")
+    assert par_id["AIX-032"].endswith("(adopted, reported)")
+    publies = {c["form"] for c in data["clauses"]} | {f["form"] for f in data["standard_forms"]}
+    assert all(f.isascii() for f in publies)
+
+
+def test_note_garantie_a_seule_dans_les_clauses_retenues(data):
+    notes = {k["id"]: k["note"] for types in data["findings"].values() for branches in types.values()
+             for c in branches.values() for k in c["kept_clauses"]}
+    assert notes["AIX-044"] == sim.SIDE_A_NOTE == "Side A carve-back only (not relevant to the company)"
+    assert notes["AIX-010"] is None
+
+
+def test_matrice_formulaires_et_constats_en_anglais(data):
+    for ligne in data["matrix"]:
+        for case in ligne["cells"].values():
+            if case:
+                assert case["form"].isascii() and case["sub_line"] in bsd.SUB_LINES.values()
+    for types in data["findings"].values():
+        for branches in types.values():
+            for c in branches.values():
+                assert all(k["form"].isascii() for k in c["kept_clauses"])
 
 
 # --- Sérialisation en mémoire ----------------------------------------------------
